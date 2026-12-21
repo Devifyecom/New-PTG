@@ -152,10 +152,11 @@
     $('[data-ptg-upload]').textContent = p.img ? 'Replace Photo' : 'Upload Photo';
     $('[data-ptg-remove]').hidden = !p.img;
     const rb = $('[data-ptg-removebg]');
-    rb.hidden = !removeBgUrl() || !p.img || !!p.originalFile;
+    rb.hidden = !p.img || !!p.originalFile;
     rb.disabled = !!p.rbBusy; rb.textContent = p.rbBusy ? 'Removing background…' : 'Remove Background';
     $('[data-ptg-restore]').hidden = !p.originalFile || !!p.rbBusy;
-    const auto = $('[data-ptg-autorb-wrap]'); auto.hidden = !removeBgUrl();
+    const auto = $('[data-ptg-autorb-wrap]'); auto.hidden = false;
+    $('[data-ptg-rb-hint]').hidden = !!removeBgUrl();
     $('[data-ptg-autorb]').checked = autoRemoveOn();
     if (p.rbBusy) $('[data-ptg-editor-status]').textContent = 'Removing background…';
     ['zoom', 'x', 'y'].forEach((k) => {
@@ -253,7 +254,7 @@
   async function removeBackground(g, slot, auto) {
     g = g || cur(); slot = slot == null ? S.slot : slot;
     const p = g.photos[slot];
-    if (!p.img || p.rbBusy || !removeBgUrl()) return;
+    if (!p.img || p.rbBusy) return;
     const src = p.file;
     p.rbBusy = true; if (!auto) showUploadError(''); renderAll();
     try {
@@ -263,17 +264,24 @@
         blob = await r.blob();
       }
       if (!blob) throw new Error('Please upload the photo again, then remove its background.');
-      const fd = new FormData(); fd.append('file', blob, p.name || 'photo.png');
-      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 90000);
-      let res;
-      try { res = await fetch(removeBgUrl(), { method: 'POST', body: fd, signal: ctrl.signal }); } finally { clearTimeout(timer); }
-      if (!res.ok) {
-        let msg = 'Background removal failed (' + res.status + ').';
-        try { const j = await res.clone().json(); if (j && j.error) msg = j.error; } catch (e) { /* not JSON */ }
-        throw new Error(msg);
+      let out;
+      if (removeBgUrl()) {
+        // accurate cut-out through the remove.bg edge function
+        const fd = new FormData(); fd.append('file', blob, p.name || 'photo.png');
+        const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 90000);
+        let res;
+        try { res = await fetch(removeBgUrl(), { method: 'POST', body: fd, signal: ctrl.signal }); } finally { clearTimeout(timer); }
+        if (!res.ok) {
+          let msg = 'Background removal failed (' + res.status + ').';
+          try { const j = await res.clone().json(); if (j && j.error) msg = j.error; } catch (e) { /* not JSON */ }
+          throw new Error(msg);
+        }
+        out = await res.blob();
+        if (!/^image\/png/.test(out.type)) throw new Error('The background remover returned an unexpected file.');
+      } else {
+        // no service configured: free in-browser remover (plain backgrounds only)
+        out = await PTG.cutout(blob);
       }
-      const out = await res.blob();
-      if (!/^image\/png/.test(out.type)) throw new Error('The background remover returned an unexpected file.');
       // the customer may have replaced or removed the photo while we waited: drop the result then
       if (g.photos[slot].file !== src) return;
       const keep = { zoom: p.zoom, x: p.x, y: p.y }, orig = p.originalFile || p.file || blob;
@@ -290,7 +298,6 @@
   }
   /* auto-remove on upload: theme default, overridable by the customer (remembered on this device) */
   function autoRemoveOn() {
-    if (!removeBgUrl()) return false;
     let v = null; try { v = localStorage.getItem('ptg_auto_rb'); } catch (e) { /* storage blocked */ }
     return v === null ? CAT.storage.removeBgAuto !== false : v === '1';
   }
