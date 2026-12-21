@@ -16,7 +16,16 @@
         {%- endif -%}
       {%- endfor -%}
     {%- endcapture -%}
-    <div class="ptg-grid ptg-grid--5" data-ptg-occasion-cards data-ptg-occasion-images='{ {{ ptg_occ_images | strip_newlines }} }'></div>
+    {%- assign ptg_sep = '' -%}
+    {%- capture ptg_occ_links -%}
+      {%- for block in section.blocks -%}
+        {%- if block.settings.product_link != blank -%}
+          {{ ptg_sep }}{{ block.settings.occasion | json }}: {{ block.settings.product_link | json }}
+          {%- assign ptg_sep = ',' -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    <div class="ptg-grid ptg-grid--5" data-ptg-occasion-cards data-ptg-occasion-images='{ {{ ptg_occ_images | strip_newlines }} }' data-ptg-occasion-links='{ {{ ptg_occ_links | strip_newlines }} }'></div>
   </div>
 </section>
 
@@ -49,7 +58,8 @@
             { "value": "reunion", "label": "Family Reunion" }
           ]
         },
-        { "type": "image_picker", "id": "image", "label": "Image (from Files)" }
+        { "type": "image_picker", "id": "image", "label": "Image (from Files)" },
+        { "type": "url", "id": "product_link", "label": "Product link", "info": "Pick or paste the product page this card opens. Leave empty to use the automatic link to the product shown on the card." }
       ]
     }
   ],
