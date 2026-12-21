@@ -65,7 +65,7 @@
 .ptg-pdp__moment.is-on { background: var(--ptg-orange); border-color: var(--ptg-orange); color: #fff; }
 
 /* photos */
-.ptg-pdp__slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.ptg-pdp__slots { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
 .ptg-pdp__slot { position: relative; aspect-ratio: 1; border-radius: 12px; border: 2px solid var(--ptg-border); background: #fff; padding: 0; overflow: hidden; cursor: pointer; }
 .ptg-pdp__slot.has-photo { background: repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0 / 14px 14px; }
 .ptg-pdp__slot.is-on { border-color: var(--ptg-orange); }

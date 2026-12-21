@@ -29,7 +29,7 @@
   /* ---------- collage layouts: [x,y,w,h] in collage-local units; heart = {cx,cy,s} ---------- */
   const LAYOUTS = {
     /* hero = the reference cluster: big star in the middle, two faces behind it (top-left / top-right) and two in front (bottom-left / bottom-right). No heart. */
-    hero: { slots: [[0.25, 0.24, 0.5, 0.76], [0, 0.06, 0.34, 0.56], [0.63, 0.03, 0.37, 0.58], [0.02, 0.5, 0.34, 0.5], [0.63, 0.48, 0.37, 0.52]], order: [1, 2, 0, 3, 4], cluster: true },
+    hero: { slots: [[0.25, 0.24, 0.5, 0.76], [0, 0.06, 0.34, 0.56], [0.63, 0.03, 0.37, 0.58], [0.02, 0.5, 0.34, 0.5], [0.63, 0.48, 0.37, 0.52], [0.335, -0.01, 0.33, 0.44]], order: [5, 1, 2, 0, 3, 4], cluster: true },
     split: { slots: [[0, 0, 0.58, 0.64], [0.58, 0.2, 0.42, 0.44], [0, 0.64, 0.5, 0.36], [0.5, 0.64, 0.5, 0.36]], heart: { cx: 0.83, cy: 0.09, s: 0.24 } },
     mosaic: { slots: [[0.2, 0.18, 0.6, 0.54], [0, 0, 0.5, 0.26], [0.5, 0, 0.5, 0.26], [0, 0.72, 1, 0.28]], heart: { cx: 0.82, cy: 0.44, s: 0.26 } },
   };
@@ -51,6 +51,8 @@
   /** Slot indexes from front to back (for hit-testing). */
   const hitOrder = (id) => (layoutOf(id).order || [1, 2, 3, 0, 4]).slice().reverse();
   const hasHeart = (id) => !!layoutOf(id).heart;
+  /** Number of photo slots the layout offers: 5 required, plus an optional 6th top photo on the cluster layout. */
+  const slotCount = (id) => (layoutOf(id).cluster ? 6 : 5);
 
   /* ---------- helpers ---------- */
   function rr(ctx, x, y, w, h, r) {
@@ -164,8 +166,9 @@
     const order = cluster ? LY.order : [1, 2, 3, 0]; // supporting photos first, star photo on top
     order.forEach((i) => {
       const r = pxRects[i], ph = design.photos && design.photos[i];
+      if (i === 5 && !(ph && ph.img)) return; // the top photo is optional
       lc.save(); rr(lc, r.x, r.y, r.w, r.h, W * 0.012); lc.clip();
-      if (ph && ph.img) drawPhoto(lc, ph.img, r, ph); else drawPlaceholder(lc, r, i, design.sample);
+      if (ph && ph.img) drawPhoto(lc, ph.img, r, ph); else if (i < 5) drawPlaceholder(lc, r, i, design.sample);
       lc.restore();
     });
     // soft glowing edge on the star photo
@@ -178,7 +181,7 @@
     ctx.drawImage(layer, 0, 0);
 
     if (cluster) { // little star sparkles like the reference
-      [[0.5, 0.115, 0.05], [0.14, 0.2, 0.034], [0.88, 0.22, 0.04]].forEach((s) => {
+      [[0.27, 0.15, 0.04], [0.14, 0.24, 0.032], [0.88, 0.22, 0.04], [0.73, 0.14, 0.034]].forEach((s) => {
         const sx = s[0] * W, sy = s[1] * H, sr = s[2] * W;
         ctx.save(); ctx.translate(sx, sy); ctx.fillStyle = '#fff'; ctx.shadowColor = glow; ctx.shadowBlur = sr * 0.9;
         ctx.beginPath();
@@ -321,7 +324,7 @@
     if (!assets.ready) {
       const a = (PTG.catalog && PTG.catalog.assets) || {};
       const jobs = Object.keys(a.mockups || {}).map((k) => loadImg(a.mockups[k]).then((i) => { assets.mock[k] = i; }));
-      (a.faces || []).slice(0, 5).forEach((u, n) => jobs.push(loadImg(u).then((i) => { assets.faces[n] = i; })));
+      (a.faces || []).slice(0, 6).forEach((u, n) => jobs.push(loadImg(u).then((i) => { assets.faces[n] = i; })));
       assets.ready = Promise.all(jobs).then(() => PTG.emit && PTG.emit('ptg:assets'));
     }
     return assets.ready;
@@ -442,6 +445,6 @@
     return fontsPromise;
   }
 
-  PTG.render = { art, preview, mount, production, thumbnail, slotRects, hitOrder, hasHeart, aspectFor, fontsReady, assetsReady, faces: () => assets.faces, KINDS, BASE_W, BASE_H };
+  PTG.render = { art, preview, mount, production, thumbnail, slotRects, hitOrder, hasHeart, slotCount, aspectFor, fontsReady, assetsReady, faces: () => assets.faces, KINDS, BASE_W, BASE_H };
   assetsReady();
 })();

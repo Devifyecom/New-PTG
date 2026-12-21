@@ -56,7 +56,7 @@
       this.headline = o.headline != null ? o.headline : occ.headline;
       this.subtitle = o.subtitle != null ? o.subtitle : occ.subtitle;
       this.glow = o.glow || occ.glow;
-      this.photos = [0, 1, 2, 3, 4].map(() => emptyPhoto());
+      this.photos = [0, 1, 2, 3, 4, 5].map(() => emptyPhoto());
     }
     get product() { return productOf(this.kind); }
     get variant() {
@@ -135,7 +135,9 @@
   function photoThumb(p) { return p.objectUrl || p.remoteUrl; }
   function renderSlots() {
     const g = cur();
-    $('[data-ptg-slots]').innerHTML = g.photos.map((p, i) => {
+    const nS = PTG.render.slotCount(PTG.occasion(g.occasion).layout); if (S.slot >= nS) S.slot = 0;
+    $('[data-ptg-slots]').style.setProperty('--n', nS);
+    $('[data-ptg-slots]').innerHTML = g.photos.slice(0, nS).map((p, i) => {
       const src = photoThumb(p), face = ((CAT.assets && CAT.assets.faces) || [])[i] || '';
       return '<button type="button" class="ptg-slot' + (S.slot === i ? ' is-active' : '') + (src ? ' has-photo' : '') + (!src && face ? ' has-sample' : '') + '" data-slot="' + i + '" aria-label="Photo ' + (i + 1) + (src ? ', uploaded' : ', empty') + '" aria-pressed="' + (S.slot === i) + '">' +
         (src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : (face ? '<img class="ptg-slot__face" src="' + esc(face) + '" alt="" loading="lazy">' : '') + '<span class="ptg-slot__plus" aria-hidden="true">+</span>') +
@@ -148,7 +150,7 @@
   function renderEditor() {
     const g = cur(), p = g.photos[S.slot];
     $('[data-ptg-editor-label]').textContent = 'Photo #' + (S.slot + 1);
-    $('[data-ptg-editor-role]').textContent = PTG.SLOT_ROLES[S.slot];
+    $('[data-ptg-editor-role]').textContent = PTG.slotRole(S.slot, PTG.render.hasHeart(PTG.occasion(cur().occasion).layout));
     $('[data-ptg-editor-status]').textContent = STATUS_TEXT[p.status] || '';
     $('[data-ptg-upload]').textContent = p.img ? 'Replace Photo' : 'Upload Photo';
     $('[data-ptg-remove]').hidden = !p.img;
@@ -206,7 +208,7 @@
     tabs.hidden = S.bundle < 2;
     if (S.bundle > 1) {
       tabs.innerHTML = visible().map((g, i) => {
-        const done = g.photos.filter((p) => p.img).length;
+        const done = g.photos.slice(0, 5).filter((p) => p.img).length;
         return '<button type="button" class="ptg-gtab' + (i === S.active ? ' is-active' : '') + '" data-gift="' + i + '">Gift ' + (i + 1) + '<small>' + done + '/5 photos</small></button>';
       }).join('') + '<button type="button" class="ptg-gtab ptg-gtab--copy" data-copy-style title="Copy this gift’s product, colour, size and words to all gifts (photos stay separate)">Copy style to all</button>';
     }
@@ -407,7 +409,7 @@
     // choose every target slot up front: setPhoto loads asynchronously, so "empty" can't be re-checked per file
     const used = new Set([S.slot]);
     const targets = [S.slot];
-    g.photos.forEach((p, i) => { if (!p.img && !used.has(i)) { used.add(i); targets.push(i); } });
+    g.photos.slice(0, PTG.render.slotCount(PTG.occasion(g.occasion).layout)).forEach((p, i) => { if (!p.img && !used.has(i)) { used.add(i); targets.push(i); } });
     list.slice(0, targets.length).forEach((f, n) => setPhoto(g, targets[n], f));
   }
   fileInput.addEventListener('change', () => { takeFiles(fileInput.files); fileInput.value = ''; });
@@ -494,7 +496,7 @@
     for (let gi = 0; gi < list.length; gi++) {
       const g = list[gi], label = list.length > 1 ? 'Gift ' + (gi + 1) + ': ' : '';
       if (!g.variant || !g.variant.available) return { gi, msg: label + 'that colour/size is sold out. Please choose another.' };
-      const miss = g.photos.findIndex((p) => !p.img);
+      const miss = g.photos.slice(0, 5).findIndex((p) => !p.img);
       if (miss >= 0) return { gi, slot: miss, msg: label + 'please upload all 5 photos (photo #' + (miss + 1) + ' is missing).' };
       if (!g.headline.trim()) return { gi, msg: label + 'please add a top headline.' };
     }

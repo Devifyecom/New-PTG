@@ -24,7 +24,9 @@
     { id: 'green', name: 'Green', hex: '#3DBE8B' },
   ];
 
-  PTG.SLOT_ROLES = ['Center Big Star Photo', 'Supporting Photo', 'Supporting Photo', 'Supporting Photo', 'Heart Highlight Photo'];
+  PTG.SLOT_ROLES = ['Center Big Star Photo', 'Supporting Photo', 'Supporting Photo', 'Supporting Photo', 'Heart Highlight Photo', 'Top Bonus Photo (optional)'];
+  /** Role label for a slot; the cluster layout has no heart, so slot 5 is a plain supporting photo there. */
+  PTG.slotRole = (i, hasHeart) => (i === 4 && !hasHeart ? 'Supporting Photo' : PTG.SLOT_ROLES[i]);
 
   // layout: which collage arrangement the renderer uses. kind/color = default sample mockup on the gallery card.
   PTG.OCCASIONS = [

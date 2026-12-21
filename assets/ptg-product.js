@@ -51,7 +51,7 @@
     kind: kindOfPage, color: null, size: null, occasion: startOcc.id,
     headline: $('[data-pdp-top]').value || startOcc.headline, subtitle: $('[data-pdp-bottom]').value || startOcc.subtitle, glow: startOcc.glow,
     tab: 'full', slot: 0, bundle: 1, busy: false, id: PTG.uid(), gal: 0,
-    photos: [0, 1, 2, 3, 4].map(emptyPhoto),
+    photos: [0, 1, 2, 3, 4, 5].map(emptyPhoto),
   };
   {
     const p = prodOf(S.kind), dv = p.variants.find((v) => v.id === PAGE.defaultVariant);
@@ -120,8 +120,11 @@
     }).join('');
   }
   const faceUrl = (i) => { const f = (PTG.catalog.assets && PTG.catalog.assets.faces) || []; return f[i] || ''; };
+  const nSlots = () => PTG.render.slotCount(PTG.occasion(S.occasion).layout);
   function renderSlots() {
-    $('[data-pdp-slots]').innerHTML = S.photos.map((p, i) => {
+    const nS = nSlots(); if (S.slot >= nS) S.slot = 0;
+    const slotsEl = $('[data-pdp-slots]'); slotsEl.style.setProperty('--n', nS);
+    slotsEl.innerHTML = S.photos.slice(0, nS).map((p, i) => {
       const on = i === S.slot;
       return '<button type="button" class="ptg-pdp__slot' + (on ? ' is-on' : '') + (p.img ? ' has-photo' : '') + (p.busy ? ' is-busy' : '') + '" data-slot="' + i + '" aria-pressed="' + on + '" aria-label="Photo ' + (i + 1) + (p.img ? ', uploaded' : ', empty') + '">' +
         (p.img ? '<img src="' + esc(p.objectUrl) + '" alt="">' : (faceUrl(i) ? '<img class="ptg-pdp__face" src="' + esc(faceUrl(i)) + '" alt="">' : '') + '<span class="ptg-pdp__plus" aria-hidden="true">+</span>') +
@@ -131,7 +134,7 @@
   function renderEditor() {
     const p = S.photos[S.slot];
     $('[data-pdp-edlabel]').textContent = 'Photo #' + (S.slot + 1);
-    $('[data-pdp-edrole]').textContent = PTG.SLOT_ROLES[S.slot];
+    $('[data-pdp-edrole]').textContent = PTG.slotRole(S.slot, PTG.render.hasHeart(PTG.occasion(S.occasion).layout));
     $('[data-pdp-upload]').textContent = p.img ? 'Replace Photo' : 'Upload Photo';
     $('[data-pdp-remove]').hidden = !p.img;
     const rb = $('[data-pdp-removebg]'); rb.hidden = !p.img || !!p.originalFile; rb.disabled = p.busy; rb.textContent = p.busy ? 'Removing background…' : 'Remove Background';
@@ -287,7 +290,7 @@
     const list = Array.from(files || []).filter((f) => f.type.startsWith('image/'));
     if (!list.length) return photoMsg('Please choose an image file.');
     const targets = [S.slot];
-    S.photos.forEach((p, i) => { if (!p.img && !targets.includes(i)) targets.push(i); });
+    S.photos.slice(0, nSlots()).forEach((p, i) => { if (!p.img && !targets.includes(i)) targets.push(i); });
     list.slice(0, targets.length).forEach((f, k) => setPhoto(targets[k], f));
     if (list.length > targets.length) photoMsg('Only ' + targets.length + ' photo' + (targets.length === 1 ? '' : 's') + ' fit — remove one to add more.');
   }
@@ -301,7 +304,7 @@
     if (!PTG.uploader.configured() && !PTG.catalog.storage.testMode) return err('Photo storage isn’t set up on this store yet, so we can’t save your photos for printing. Please contact us to order.');
     if (!v.available) return err('That colour/size is sold out. Please choose another.');
     if (S.photos.some((p) => p.busy)) return err('Background removal is still running. Please wait a moment, then add to bag.');
-    const miss = S.photos.findIndex((p) => !p.img);
+    const miss = S.photos.slice(0, 5).findIndex((p) => !p.img);
     if (miss >= 0) { S.slot = miss; renderSlots(); renderEditor(); $('[data-pdp-slots]').scrollIntoView({ behavior: 'smooth', block: 'center' }); return err('Please upload all 5 photos (photo #' + (miss + 1) + ' is missing).'); }
     if (!S.headline.trim()) return err('Please add your top headline.');
     S.busy = true; renderPrice();
@@ -321,7 +324,7 @@
       S.color = colorsOf(p).includes(prev) ? prev : defColor(p);
       S.size = sizesOf(p).includes(S.size) ? S.size : defSize(p, S.color); fixSize(); S.gal = 0; renderAll();
     }
-    else if (t.dataset.moment) { const o = PTG.occasion(t.dataset.moment); S.occasion = o.id; S.headline = o.headline; S.subtitle = o.subtitle; S.glow = o.glow; renderMoments(); renderText(); draw(); }
+    else if (t.dataset.moment) { const o = PTG.occasion(t.dataset.moment); S.occasion = o.id; S.headline = o.headline; S.subtitle = o.subtitle; S.glow = o.glow; renderMoments(); renderText(); renderSlots(); renderEditor(); draw(); }
     else if (t.dataset.color != null) { S.color = t.dataset.color; fixSize(); renderAll(); }
     else if (t.dataset.size != null) { S.size = t.dataset.size; fixColor(); renderAll(); }
     else if (t.dataset.glow) { S.glow = t.dataset.glow; renderText(); draw(); }
