@@ -115,3 +115,9 @@
 .ptg-stage canvas[hidden], .ptg-gallery[hidden] { display: none; }
 .ptg-check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--ptg-muted); margin: 10px 0 4px; cursor: pointer; }
 .ptg-check input { width: 18px; height: 18px; accent-color: var(--ptg-orange); }
+
+@media (max-width: 560px) {
+  .ptg-slots { gap: 6px; }
+  .ptg-slot__n { top: 2px; left: 2px; font-size: 9px; padding: 1px 5px; }
+  .ptg-slot.has-sample .ptg-slot__plus { right: 2px; bottom: 2px; width: 16px; height: 16px; font-size: 12px; }
+}

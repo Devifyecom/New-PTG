@@ -182,3 +182,11 @@
   .ptg-pdp__tabs button { font-size: 12px; padding-inline: 8px; }
   .ptg-pdp__trust { grid-template-columns: 1fr; }
 }
+
+/* six small slots on phones: keep the faces visible */
+@media (max-width: 560px) {
+  .ptg-pdp__slots { gap: 6px; }
+  .ptg-pdp__slot { border-radius: 10px; }
+  .ptg-pdp__slot em { top: 2px; left: 2px; font-size: 9px; padding: 1px 5px; }
+  .ptg-pdp__slot:not(.has-photo) .ptg-pdp__plus { right: 2px; bottom: 2px; width: 16px; height: 16px; font-size: 12px; padding-bottom: 1px; }
+}
