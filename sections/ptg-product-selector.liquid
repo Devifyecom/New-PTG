@@ -1,0 +1,81 @@
+{{ 'ptg-base.css' | asset_url | stylesheet_tag }}
+<section class="ptg-section" id="ptg-products" {{ section.shopify_attributes }}>
+  <div class="ptg-container">
+    <div class="ptg-head ptg-head--split">
+      <div>
+        <p class="ptg-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        <h2 class="ptg-h2">{{ section.settings.heading | escape }}</h2>
+      </div>
+      <p class="ptg-head__text">{{ section.settings.text | escape }}</p>
+    </div>
+
+    {%- if settings.ptg_product_tee == blank and settings.ptg_product_blanket == blank and settings.ptg_product_hoodie == blank and settings.ptg_product_towel == blank -%}
+      <p class="ptg-notice">Choose the four keepsake products in Theme settings → PrintToGift studio.</p>
+    {%- endif -%}
+
+    <div class="ptg-grid ptg-grid--4" data-ptg-products>
+      {%- for block in section.blocks -%}
+        {%- assign setting_key = 'ptg_product_' | append: block.settings.kind -%}
+        {%- assign p = settings[setting_key] -%}
+        <article class="ptg-pcard" data-ptg-product-card="{{ block.settings.kind }}" {{ block.shopify_attributes }}>
+          <button type="button" class="ptg-pcard__hit" data-ptg-pick='{"kind":"{{ block.settings.kind }}"}' aria-label="Design the {{ block.settings.title | escape }}"></button>
+          <div class="ptg-pcard__media">
+            <span class="ptg-chip">{{ block.settings.badge | escape }}</span>
+            <span class="ptg-chip ptg-chip--orange ptg-pcard__sel" hidden>✓ Selected</span>
+            <canvas class="ptg-mock" width="420" height="440" data-ptg-mockup='{"kind":"{{ block.settings.kind }}","occasion":"{{ block.settings.occasion }}","color":"{{ block.settings.color }}"}' role="img" aria-label="{{ block.settings.title | escape }} preview"></canvas>
+            <div class="ptg-pcard__info">
+              <h3>{{ block.settings.title | escape }}</h3>
+              <p>{{ block.settings.subtitle | escape }}</p>
+            </div>
+          </div>
+          <div class="ptg-pcard__foot">
+            <div>
+              <small>PRICE FROM</small>
+              <strong class="ptg-pcard__price" data-ptg-from-price="{{ block.settings.kind }}">
+                {%- if p != blank -%}{{ p.price_min | money_without_currency }} <span>{{ cart.currency.iso_code }}</span>{%- else -%}—{%- endif -%}
+              </strong>
+            </div>
+            <span class="ptg-btn ptg-btn--soft ptg-pcard__btn" data-ptg-select-label>Select →</span>
+          </div>
+        </article>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PTG Product selector",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "STEP 01 • CHOOSE YOUR KEEPSAKE" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "4 Beautiful Ways To Keep Memories Close" },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Pick a heavy vintage t-shirt, cozy Sherpa blanket, warm oversized hoodie, or resort beach towel. Click any card to design it below." }
+  ],
+  "blocks": [
+    {
+      "type": "keepsake",
+      "name": "Keepsake card",
+      "settings": [
+        { "type": "select", "id": "kind", "label": "Product slot (set the product in Theme settings)", "default": "tee", "options": [ { "value": "tee", "label": "T-Shirt" }, { "value": "blanket", "label": "Blanket" }, { "value": "hoodie", "label": "Hoodie" }, { "value": "towel", "label": "Beach towel" } ] },
+        { "type": "text", "id": "badge", "label": "Badge", "default": "#1 Most Gifted" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Heavyweight Vintage T-Shirt" },
+        { "type": "text", "id": "subtitle", "label": "Description", "default": "240GSM Combed Cotton, Garment-Dyed" },
+        { "type": "text", "id": "occasion", "label": "Sample design id", "default": "newborn" },
+        { "type": "text", "id": "color", "label": "Sample colour", "default": "black" }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "PTG Product selector",
+      "blocks": [
+        { "type": "keepsake", "settings": { "kind": "tee", "badge": "#1 Most Gifted", "title": "Heavyweight Vintage T-Shirt", "subtitle": "240GSM Combed Cotton, Garment-Dyed", "occasion": "newborn", "color": "black" } },
+        { "type": "keepsake", "settings": { "kind": "blanket", "badge": "Cozy Family Favorite", "title": "Plush Sherpa Memory Blanket", "subtitle": "Ultra-Soft Fleece & Sherpa Backing, 150×200cm", "occasion": "grandparents", "color": "navy" } },
+        { "type": "keepsake", "settings": { "kind": "hoodie", "badge": "Winter Favorite", "title": "450GSM Oversized Hoodie", "subtitle": "Heavyweight Drop-Shoulder Fleece", "occasion": "anniversary", "color": "green" } },
+        { "type": "keepsake", "settings": { "kind": "towel", "badge": "Summer Holiday Hit", "title": "Oversized Resort Beach Towel", "subtitle": "Sand-Free Quick-Dry Velour Microfiber", "occasion": "reunion", "color": "beige" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

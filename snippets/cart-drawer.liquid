@@ -135,7 +135,17 @@
                           role="cell"
                           headers="CartDrawer-ColumnProductImage"
                         >
-                          {% if item.image %}
+                          {% if item.properties._preview != blank %}
+                            <a href="{{ item.url }}" class="cart-item__link" tabindex="-1" aria-hidden="true"> </a>
+                            <img
+                              class="cart-item__image"
+                              src="{{ item.properties._preview | escape }}"
+                              alt="Your custom design preview"
+                              loading="lazy"
+                              width="150"
+                              height="165"
+                            >
+                          {% elsif item.image %}
                             {% comment %} Leave empty space due to a:empty CSS display: none rule {% endcomment %}
                             <a href="{{ item.url }}" class="cart-item__link" tabindex="-1" aria-hidden="true"> </a>
                             <img

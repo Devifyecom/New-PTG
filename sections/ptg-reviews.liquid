@@ -1,0 +1,66 @@
+{{ 'ptg-base.css' | asset_url | stylesheet_tag }}
+<section class="ptg-section" id="ptg-reviews" {{ section.shopify_attributes }}>
+  <div class="ptg-container">
+    <div class="ptg-head ptg-head--split ptg-head--center">
+      <div>
+        <p class="ptg-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        <h2 class="ptg-h2">{{ section.settings.heading | escape }}</h2>
+      </div>
+      <span class="ptg-pill ptg-pill--stars"><span class="ptg-stars">★★★★★</span> {{ section.settings.summary | escape }}</span>
+    </div>
+    <div class="ptg-grid ptg-grid--3">
+      {%- for block in section.blocks -%}
+        <article class="ptg-review" {{ block.shopify_attributes }}>
+          <div class="ptg-review__media">
+            <span class="ptg-chip">{{ block.settings.product_label | escape }}</span>
+            <canvas class="ptg-mock" width="520" height="520" data-ptg-mockup='{"kind":"{{ block.settings.kind }}","occasion":"{{ block.settings.occasion }}","color":"{{ block.settings.color }}"}' role="img" aria-label="{{ block.settings.product_label | escape }}"></canvas>
+          </div>
+          <div class="ptg-review__body">
+            <div class="ptg-stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <h3>“{{ block.settings.headline | escape }}”</h3>
+            <p>“{{ block.settings.text | escape }}”</p>
+            <footer><strong>{{ block.settings.name | escape }} • {{ block.settings.location | escape }}</strong><span class="ptg-green">✓ Verified Buyer</span></footer>
+          </div>
+        </article>
+      {%- endfor -%}
+    </div>
+    <p class="ptg-fine">Demonstration reviews — replace with genuine customer reviews (or connect a reviews app) before launch.</p>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PTG Reviews",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "4.9★ RATED BY 2,840+ HAPPY FAMILIES" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Real Gifts, Real Happy Tears" },
+    { "type": "text", "id": "summary", "label": "Summary", "default": "99.4% Love Their Custom Print" }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        { "type": "select", "id": "kind", "label": "Mockup", "default": "tee", "options": [ { "value": "tee", "label": "T-Shirt" }, { "value": "blanket", "label": "Blanket" }, { "value": "hoodie", "label": "Hoodie" }, { "value": "towel", "label": "Towel" } ] },
+        { "type": "text", "id": "occasion", "label": "Design id", "default": "best-friend" },
+        { "type": "text", "id": "color", "label": "Colour", "default": "black" },
+        { "type": "text", "id": "product_label", "label": "Product label", "default": "Best Friend Star Tee" },
+        { "type": "text", "id": "headline", "label": "Headline", "default": "He laughed so hard when he opened the box!" },
+        { "type": "textarea", "id": "text", "label": "Review", "default": "My best friend always posts model photos on Instagram, so we made him this Hollywood Superstar shirt for his birthday. Nobody expected it—everyone at dinner wanted a photo!" },
+        { "type": "text", "id": "name", "label": "Name", "default": "Jason & Chloe T." },
+        { "type": "text", "id": "location", "label": "Location", "default": "Melbourne, VIC" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "PTG Reviews",
+      "blocks": [
+        { "type": "review" },
+        { "type": "review", "settings": { "kind": "blanket", "occasion": "grandparents", "color": "navy", "product_label": "Plush Sherpa Blanket", "headline": "Grandma cried happy tears on her birthday!", "text": "We put all 5 grandkids on the Sherpa blanket for Grandma. The blanket is super soft and warm, and the photos look bright and clear. Fast delivery to Sydney in 3 days!", "name": "Rajesh & Anita P.", "location": "Sydney, NSW" } },
+        { "type": "review", "settings": { "kind": "tee", "occasion": "anniversary", "color": "navy", "product_label": "Anniversary Couple Tee", "headline": "My husband wears his anniversary shirt everywhere!", "text": "I wanted something more meaningful than a normal gift card for our anniversary. I put 5 of our favorite couple photos on this vintage tee and he loved it so much!", "name": "Mei Lin W.", "location": "Brisbane, QLD" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,29 @@
+{{ 'ptg-base.css' | asset_url | stylesheet_tag }}
+<footer class="ptg-footer" {{ section.shopify_attributes }}>
+  <div class="ptg-container ptg-footer__top">
+    <div class="ptg-footer__brand">
+      <span class="ptg-logo__mark ptg-logo__mark--p" aria-hidden="true">P</span>
+      <div><strong>{{ shop.name }}</strong><small>{{ settings.ptg_footer_tagline | escape }}</small></div>
+    </div>
+    <nav class="ptg-footer__links" aria-label="Footer">
+      <a href="{{ routes.root_url }}#ptg-products" data-ptg-scroll="ptg-products">4 Keepsakes</a>
+      <a href="{{ routes.root_url }}#ptg-studio" data-ptg-scroll="ptg-studio">5-Photo Studio</a>
+      <a href="{{ routes.root_url }}#ptg-moments" data-ptg-scroll="ptg-moments">10 Gift Moments</a>
+      <a href="{{ routes.root_url }}#ptg-bundles" data-ptg-scroll="ptg-bundles">Bundle &amp; Save</a>
+    </nav>
+  </div>
+  <div class="ptg-container ptg-footer__bottom">
+    <nav class="ptg-footer__legal" aria-label="Store policies">
+      <a href="{{ routes.root_url }}pages/contact">Contact</a>
+      {%- if shop.shipping_policy.url != blank -%}<a href="{{ shop.shipping_policy.url }}">Shipping Policy</a>{%- endif -%}
+      {%- if shop.refund_policy.url != blank -%}<a href="{{ shop.refund_policy.url }}">Returns &amp; Refunds</a>{%- endif -%}
+      {%- if shop.privacy_policy.url != blank -%}<a href="{{ shop.privacy_policy.url }}">Privacy Policy</a>{%- endif -%}
+      {%- if shop.terms_of_service.url != blank -%}<a href="{{ shop.terms_of_service.url }}">Terms of Service</a>{%- endif -%}
+    </nav>
+    <span class="ptg-footer__note">{{ settings.ptg_footer_note | escape }}</span>
+  </div>
+</footer>
+
+{% schema %}
+{ "name": "PTG Footer", "settings": [ { "type": "paragraph", "content": "Tagline and note are in Theme settings > PrintToGift studio." } ] }
+{% endschema %}

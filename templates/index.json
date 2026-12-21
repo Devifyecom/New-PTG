@@ -1,75 +1,208 @@
 {
   "sections": {
-    "image_banner": {
-      "type": "image-banner",
+    "hero": {
+      "type": "ptg-hero",
+      "settings": {},
       "blocks": {
-        "heading": {
-          "type": "heading",
+        "trust-1": {
+          "type": "trust",
           "settings": {
-            "heading": "Browse our latest products",
-            "heading_size": "h0"
+            "icon": "star",
+            "icon_text": "4.9★",
+            "title": "Verified Reviews",
+            "subtitle": "2,840+ Happy Orders"
           }
         },
-        "button": {
-          "type": "buttons",
+        "trust-2": {
+          "type": "trust",
           "settings": {
-            "button_label_1": "Shop all",
-            "button_link_1": "shopify://collections/all",
-            "button_style_secondary_1": true,
-            "button_label_2": "",
-            "button_link_2": "",
-            "button_style_secondary_2": false
+            "icon": "photo",
+            "icon_text": "4.9★",
+            "title": "5-Photo Superstar",
+            "subtitle": "Collage Engine"
+          }
+        },
+        "trust-3": {
+          "type": "trust",
+          "settings": {
+            "icon": "eye",
+            "icon_text": "4.9★",
+            "title": "Preview Before Buy",
+            "subtitle": "See Live On Fabric"
           }
         }
       },
       "block_order": [
-        "heading",
-        "button"
-      ],
-      "settings": {
-        "image_overlay_opacity": 40,
-        "image_height": "large",
-        "desktop_content_position": "bottom-center",
-        "show_text_box": false,
-        "image_behavior": "none",
-        "desktop_content_alignment": "center",
-        "color_scheme": "scheme-3",
-        "mobile_content_alignment": "center",
-        "stack_images_on_mobile": false,
-        "show_text_below": false
-      }
+        "trust-1",
+        "trust-2",
+        "trust-3"
+      ]
     },
-    "featured_collection": {
-      "type": "featured-collection",
-      "settings": {
-        "title": "Featured products",
-        "heading_size": "h2",
-        "description": "",
-        "show_description": false,
-        "description_style": "body",
-        "collection": "all",
-        "products_to_show": 8,
-        "columns_desktop": 4,
-        "color_scheme": "scheme-1",
-        "full_width": false,
-        "show_view_all": true,
-        "view_all_style": "solid",
-        "enable_desktop_slider": false,
-        "swipe_on_mobile": false,
-        "image_ratio": "adapt",
-        "image_shape": "default",
-        "show_secondary_image": true,
-        "show_vendor": false,
-        "show_rating": false,
-        "quick_add": "none",
-        "columns_mobile": "2",
-        "padding_top": 44,
-        "padding_bottom": 36
-      }
+    "products": {
+      "type": "ptg-product-selector",
+      "settings": {},
+      "blocks": {
+        "keepsake-1": {
+          "type": "keepsake",
+          "settings": {
+            "kind": "tee",
+            "badge": "#1 Most Gifted",
+            "title": "Heavyweight Vintage T-Shirt",
+            "subtitle": "240GSM Combed Cotton, Garment-Dyed",
+            "occasion": "newborn",
+            "color": "black"
+          }
+        },
+        "keepsake-2": {
+          "type": "keepsake",
+          "settings": {
+            "kind": "blanket",
+            "badge": "Cozy Family Favorite",
+            "title": "Plush Sherpa Memory Blanket",
+            "subtitle": "Ultra-Soft Fleece & Sherpa Backing, 150×200cm",
+            "occasion": "grandparents",
+            "color": "navy"
+          }
+        },
+        "keepsake-3": {
+          "type": "keepsake",
+          "settings": {
+            "kind": "hoodie",
+            "badge": "Winter Favorite",
+            "title": "450GSM Oversized Hoodie",
+            "subtitle": "Heavyweight Drop-Shoulder Fleece",
+            "occasion": "anniversary",
+            "color": "green"
+          }
+        },
+        "keepsake-4": {
+          "type": "keepsake",
+          "settings": {
+            "kind": "towel",
+            "badge": "Summer Holiday Hit",
+            "title": "Oversized Resort Beach Towel",
+            "subtitle": "Sand-Free Quick-Dry Velour Microfiber",
+            "occasion": "reunion",
+            "color": "beige"
+          }
+        }
+      },
+      "block_order": [
+        "keepsake-1",
+        "keepsake-2",
+        "keepsake-3",
+        "keepsake-4"
+      ]
+    },
+    "studio": {
+      "type": "ptg-studio",
+      "settings": {}
+    },
+    "moments": {
+      "type": "ptg-occasions",
+      "settings": {}
+    },
+    "bundles": {
+      "type": "ptg-bundles",
+      "settings": {},
+      "blocks": {
+        "bundle-1": {
+          "type": "bundle",
+          "settings": {
+            "count": "3",
+            "badge": "15% OFF",
+            "title": "Family & Couple Trio",
+            "text": "Great for couples, parents, or keeping one for yourself while gifting two.",
+            "shipping": "FREE Express Shipping",
+            "featured": false
+          }
+        },
+        "bundle-2": {
+          "type": "bundle",
+          "settings": {
+            "count": "6",
+            "badge": "25% OFF • MOST POPULAR",
+            "title": "Birthday & Bridal Group Pack",
+            "text": "Our #1 pack for big birthday parties, family holidays, and wedding trips.",
+            "shipping": "FREE Priority Express Shipping",
+            "featured": true
+          }
+        },
+        "bundle-3": {
+          "type": "bundle",
+          "settings": {
+            "count": "10",
+            "badge": "35% OFF • BIGGEST SAVINGS",
+            "title": "Whole Family Reunion Pack",
+            "text": "Dress the whole family or party group at our lowest studio price per gift.",
+            "shipping": "FREE Priority Express Shipping",
+            "featured": false
+          }
+        }
+      },
+      "block_order": [
+        "bundle-1",
+        "bundle-2",
+        "bundle-3"
+      ]
+    },
+    "reviews": {
+      "type": "ptg-reviews",
+      "settings": {},
+      "blocks": {
+        "review-1": {
+          "type": "review",
+          "settings": {
+            "kind": "tee",
+            "occasion": "best-friend",
+            "color": "black",
+            "product_label": "Best Friend Star Tee",
+            "headline": "He laughed so hard when he opened the box!",
+            "text": "My best friend always posts model photos on Instagram, so we made him this Hollywood Superstar shirt for his birthday. Nobody expected it—everyone at dinner wanted a photo!",
+            "name": "Jason & Chloe T.",
+            "location": "Melbourne, VIC"
+          }
+        },
+        "review-2": {
+          "type": "review",
+          "settings": {
+            "kind": "blanket",
+            "occasion": "grandparents",
+            "color": "navy",
+            "product_label": "Plush Sherpa Blanket",
+            "headline": "Grandma cried happy tears on her birthday!",
+            "text": "We put all 5 grandkids on the Sherpa blanket for Grandma. The blanket is super soft and warm, and the photos look bright and clear. Fast delivery to Sydney in 3 days!",
+            "name": "Rajesh & Anita P.",
+            "location": "Sydney, NSW"
+          }
+        },
+        "review-3": {
+          "type": "review",
+          "settings": {
+            "kind": "tee",
+            "occasion": "anniversary",
+            "color": "navy",
+            "product_label": "Anniversary Couple Tee",
+            "headline": "My husband wears his anniversary shirt everywhere!",
+            "text": "I wanted something more meaningful than a normal gift card for our anniversary. I put 5 of our favorite couple photos on this vintage tee and he loved it so much!",
+            "name": "Mei Lin W.",
+            "location": "Brisbane, QLD"
+          }
+        }
+      },
+      "block_order": [
+        "review-1",
+        "review-2",
+        "review-3"
+      ]
     }
   },
   "order": [
-    "image_banner",
-    "featured_collection"
+    "hero",
+    "products",
+    "studio",
+    "moments",
+    "bundles",
+    "reviews"
   ]
 }

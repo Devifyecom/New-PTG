@@ -1,0 +1,124 @@
+{{ 'ptg-base.css' | asset_url | stylesheet_tag }}
+{{ 'ptg-studio.css' | asset_url | stylesheet_tag }}
+<section class="ptg-section ptg-section--white" id="ptg-studio" {{ section.shopify_attributes }}>
+  <div class="ptg-container">
+    <div class="ptg-head ptg-head--split ptg-head--center">
+      <div>
+        <p class="ptg-pill ptg-pill--orange">{{ section.settings.eyebrow | escape }}</p>
+        <h2 class="ptg-h2">{{ section.settings.heading | escape }}</h2>
+      </div>
+      <span class="ptg-pill"><i class="ptg-dot-green"></i>{{ section.settings.note | escape }}</span>
+    </div>
+
+    <noscript><p class="ptg-notice">The photo studio needs JavaScript.</p></noscript>
+
+    <div class="ptg-studio" data-ptg-studio>
+      <p class="ptg-notice ptg-notice--warn" data-ptg-setup-note hidden></p>
+
+      <div class="ptg-studio__left ptg-card">
+        <div class="ptg-seg" role="tablist" aria-label="Preview">
+          <button type="button" role="tab" class="is-active" aria-selected="true" data-ptg-tab="full">Full Product View</button>
+          <button type="button" role="tab" aria-selected="false" data-ptg-tab="close">Close-Up Print</button>
+          <button type="button" role="tab" aria-selected="false" data-ptg-tab="box">Luxury Gift Box</button>
+        </div>
+        <div class="ptg-gifttabs" data-ptg-gifttabs hidden></div>
+        <span class="ptg-tag" data-ptg-product-tag></span>
+        <div class="ptg-stage">
+          <canvas id="ptg-canvas" width="900" height="1000" data-ptg-canvas aria-label="Live preview of your personalised gift"></canvas>
+          <p class="ptg-stage__hint">Tip: drag a photo on the preview to reposition it.</p>
+        </div>
+        <div class="ptg-fabric">
+          <div><small>CHOOSE FABRIC COLOR</small><strong data-ptg-color-name>—</strong></div>
+          <div class="ptg-swatches" data-ptg-color-swatches role="radiogroup" aria-label="Fabric colour"></div>
+        </div>
+      </div>
+
+      <div class="ptg-studio__right">
+        <div class="ptg-card">
+          <div class="ptg-card__head">
+            <div><p class="ptg-eyebrow">1-CLICK GIFT MOMENTS</p><h3 class="ptg-h3">Choose From 10 Special Life Moments</h3></div>
+            <span class="ptg-tag">Moments Only</span>
+          </div>
+          <div class="ptg-moments-grid" data-ptg-moment-buttons></div>
+        </div>
+
+        <div class="ptg-card">
+          <div class="ptg-card__head">
+            <div><p class="ptg-eyebrow">YOUR 5 FAVORITE PHOTOS</p><h3 class="ptg-h3">Upload &amp; Adjust Each Photo</h3></div>
+            <button type="button" class="ptg-linkbtn" data-ptg-reset>Reset Position</button>
+          </div>
+          <div class="ptg-slots" data-ptg-slots></div>
+          <div class="ptg-editor" data-ptg-editor>
+            <div class="ptg-editor__top">
+              <span class="ptg-chip ptg-chip--orange" data-ptg-editor-label>Photo #1</span>
+              <strong data-ptg-editor-role>Center Big Star Photo</strong>
+              <span class="ptg-editor__status" data-ptg-editor-status></span>
+              <div class="ptg-editor__btns">
+                <button type="button" class="ptg-btn ptg-btn--dark" data-ptg-upload>Upload Photo</button>
+                <button type="button" class="ptg-btn ptg-btn--soft" data-ptg-remove hidden>Remove</button>
+              </div>
+            </div>
+            <input type="file" accept="image/jpeg,image/png,image/webp" class="visually-hidden" data-ptg-file tabindex="-1" aria-label="Choose a photo">
+            <div class="ptg-dropzone" data-ptg-dropzone>or drag &amp; drop a photo here (JPG, PNG, WEBP)</div>
+            <p class="ptg-error" data-ptg-upload-error role="alert" hidden></p>
+            <div class="ptg-sliders">
+              <label>Zoom Size <output data-ptg-out="zoom">100%</output><input type="range" min="100" max="300" step="1" value="100" data-ptg-adjust="zoom"></label>
+              <label>Move Left/Right <output data-ptg-out="x">0</output><input type="range" min="-100" max="100" step="1" value="0" data-ptg-adjust="x"></label>
+              <label>Move Up/Down <output data-ptg-out="y">0</output><input type="range" min="-100" max="100" step="1" value="0" data-ptg-adjust="y"></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="ptg-card">
+          <div class="ptg-card__head">
+            <div><p class="ptg-eyebrow">GLOW COLOR &amp; WORDS</p><h3 class="ptg-h3">Write Your Heartfelt Message</h3></div>
+            <div class="ptg-swatches" data-ptg-glow role="radiogroup" aria-label="Glow colour"></div>
+          </div>
+          <div class="ptg-fields">
+            <label>Top Headline<input type="text" maxlength="28" data-ptg-text="headline" autocomplete="off"><small data-ptg-count="headline"></small></label>
+            <label>Bottom Subtitle<input type="text" maxlength="28" data-ptg-text="subtitle" autocomplete="off"><small data-ptg-count="subtitle"></small></label>
+          </div>
+        </div>
+
+        <div class="ptg-card">
+          <div class="ptg-opt" data-ptg-size-wrap>
+            <div class="ptg-opt__head"><span class="ptg-eyebrow ptg-eyebrow--grey">CHOOSE SIZE</span></div>
+            <div class="ptg-pills" data-ptg-sizes role="radiogroup" aria-label="Size"></div>
+          </div>
+          <div class="ptg-opt">
+            <div class="ptg-opt__head"><span class="ptg-eyebrow ptg-eyebrow--grey">BUY MORE &amp; SAVE MONEY</span><span class="ptg-green ptg-small">Instant Discount</span></div>
+            <div class="ptg-bundlepick" data-ptg-bundlepick role="radiogroup" aria-label="Bundle"></div>
+          </div>
+          <div class="ptg-total">
+            <div class="ptg-total__row"><span>Total Price (<span data-ptg-currency>AUD</span>)</span><span data-ptg-ship-note></span></div>
+            <div class="ptg-total__price"><s data-ptg-original hidden></s><strong data-ptg-total>—</strong></div>
+            <p class="ptg-total__save" data-ptg-savings hidden></p>
+            <button type="button" class="ptg-btn ptg-btn--primary ptg-btn--block ptg-btn--lg" data-ptg-add>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+              <span data-ptg-add-label>Add My Custom Gift To Bag</span>
+            </button>
+            <p class="ptg-error" data-ptg-cart-error role="alert" hidden></p>
+            <p class="ptg-progress" data-ptg-cart-progress role="status" hidden></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% comment %} Studio-only scripts. ptg-core/renderer/main are loaded by the header. {% endcomment %}
+<script src="{{ 'ptg-uploader.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'ptg-cart.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'ptg-studio.js' | asset_url }}" defer="defer"></script>
+
+{% schema %}
+{
+  "name": "PTG Studio",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "STEP 02 • LIVE 5-PHOTO SUPERSTAR STUDIO" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Create Your 5-Photo Memory Gift" },
+    { "type": "text", "id": "note", "label": "Note", "default": "Soft Vintage Print • Never Cracks or Peels" }
+  ],
+  "presets": [{ "name": "PTG Studio" }]
+}
+{% endschema %}

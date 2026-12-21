@@ -1453,6 +1453,148 @@
     ]
   },
   {
+    "name": "PrintToGift studio",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Keepsake products (Shopify products drive price, colours and sizes)"
+      },
+      {
+        "type": "product",
+        "id": "ptg_product_tee",
+        "label": "Heavyweight Vintage T-Shirt"
+      },
+      {
+        "type": "product",
+        "id": "ptg_product_blanket",
+        "label": "Plush Sherpa Memory Blanket"
+      },
+      {
+        "type": "product",
+        "id": "ptg_product_hoodie",
+        "label": "450GSM Oversized Hoodie"
+      },
+      {
+        "type": "product",
+        "id": "ptg_product_towel",
+        "label": "Oversized Resort Beach Towel"
+      },
+      {
+        "type": "header",
+        "content": "Bundle discounts (percent)"
+      },
+      {
+        "type": "range",
+        "id": "ptg_tier3_pct",
+        "label": "3 gifts",
+        "min": 0,
+        "max": 60,
+        "step": 1,
+        "unit": "%",
+        "default": 15
+      },
+      {
+        "type": "range",
+        "id": "ptg_tier6_pct",
+        "label": "6 gifts",
+        "min": 0,
+        "max": 60,
+        "step": 1,
+        "unit": "%",
+        "default": 25
+      },
+      {
+        "type": "range",
+        "id": "ptg_tier10_pct",
+        "label": "10 gifts",
+        "min": 0,
+        "max": 60,
+        "step": 1,
+        "unit": "%",
+        "default": 35
+      },
+      {
+        "type": "paragraph",
+        "content": "The studio displays these discounts. Shopify only charges them if matching automatic discounts exist (see docs/PTG-SETUP.md). Each cart line carries a _bundle property you can target."
+      },
+      {
+        "type": "header",
+        "content": "Shipping"
+      },
+      {
+        "type": "number",
+        "id": "ptg_free_ship_threshold",
+        "label": "Free express shipping threshold (AUD)",
+        "default": 75
+      },
+      {
+        "type": "header",
+        "content": "Photo storage and print files"
+      },
+      {
+        "type": "url",
+        "id": "ptg_upload_endpoint",
+        "label": "Upload endpoint URL",
+        "info": "POST multipart (file, kind, design_id) returning JSON {\"url\": \"https://...\"}. See docs/PTG-SETUP.md."
+      },
+      {
+        "type": "range",
+        "id": "ptg_max_file_mb",
+        "label": "Max photo size",
+        "min": 2,
+        "max": 50,
+        "step": 1,
+        "unit": "MB",
+        "default": 15
+      },
+      {
+        "type": "checkbox",
+        "id": "ptg_test_mode",
+        "label": "Allow add to cart without an upload endpoint (testing only)",
+        "info": "Orders created this way have NO print files. Never leave on for a live store.",
+        "default": false
+      },
+      {
+        "type": "header",
+        "content": "Announcement bar"
+      },
+      {
+        "type": "text",
+        "id": "ptg_announce_1",
+        "label": "Message 1",
+        "default": "Free Express Shipping Over $75 AUD"
+      },
+      {
+        "type": "text",
+        "id": "ptg_announce_2",
+        "label": "Message 2",
+        "default": "Bundle & Save Up to 35% Off"
+      },
+      {
+        "type": "text",
+        "id": "ptg_announce_3",
+        "label": "Message 3",
+        "default": "Fast 48hr Dispatch"
+      },
+      {
+        "type": "header",
+        "content": "Footer"
+      },
+      {
+        "type": "text",
+        "id": "ptg_footer_tagline",
+        "label": "Tagline",
+        "default": "Turn fleeting moments into wearable heirlooms."
+      },
+      {
+        "type": "text",
+        "id": "ptg_footer_note",
+        "label": "Note",
+        "default": "Prices in AUD • Free Express Shipping over $75"
+      }
+    ]
+  },
+  {
     "name": "t:settings_schema.customer_accounts.name",
     "settings": [
       {

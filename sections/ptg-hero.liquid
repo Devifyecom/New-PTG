@@ -1,0 +1,96 @@
+{{ 'ptg-base.css' | asset_url | stylesheet_tag }}
+<section class="ptg-hero" {{ section.shopify_attributes }}>
+  <div class="ptg-container ptg-hero__grid">
+    <div class="ptg-hero__copy">
+      <span class="ptg-pill"><i></i>{{ section.settings.badge | escape }}</span>
+      <h1 class="ptg-hero__title">
+        {{ section.settings.heading_plain | escape }}
+        <em>{{ section.settings.heading_accent | escape }}</em>
+      </h1>
+      <p class="ptg-hero__lead">{{ section.settings.text | escape }}</p>
+      <div class="ptg-hero__cta">
+        <a class="ptg-btn ptg-btn--primary ptg-btn--lg" href="#ptg-products" data-ptg-scroll="ptg-products">{{ section.settings.cta_primary | escape }} <span aria-hidden="true">→</span></a>
+        <a class="ptg-btn ptg-btn--ghost ptg-btn--lg" href="#ptg-bundles" data-ptg-scroll="ptg-bundles">{{ section.settings.cta_secondary | escape }}</a>
+      </div>
+      <ul class="ptg-trust">
+        {%- for block in section.blocks -%}
+          <li class="ptg-trust__card" {{ block.shopify_attributes }}>
+            <span class="ptg-trust__icon ptg-trust__icon--{{ block.settings.icon }}" aria-hidden="true">
+              {%- case block.settings.icon -%}
+                {%- when 'star' -%}<b>{{ block.settings.icon_text | escape }}</b>
+                {%- when 'photo' -%}<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-5-5L5 21"/></svg>
+                {%- else -%}<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+              {%- endcase -%}
+            </span>
+            <span><strong>{{ block.settings.title | escape }}</strong><small>{{ block.settings.subtitle | escape }}</small></span>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+
+    <div class="ptg-hero__show">
+      <a class="ptg-showcard ptg-showcard--main" href="#ptg-studio" data-ptg-pick='{"kind":"tee","occasion":"best-friend"}'>
+        <div class="ptg-showcard__top">
+          <span class="ptg-chip">★ {{ section.settings.main_badge | escape }}</span>
+          <span class="ptg-chip ptg-chip--dark">{{ section.settings.main_price | escape }}</span>
+        </div>
+        <canvas class="ptg-mock" width="560" height="640" data-ptg-mockup='{"kind":"tee","occasion":"best-friend","color":"black"}' role="img" aria-label="Best friend superstar T-shirt preview"></canvas>
+        <blockquote class="ptg-quote">“{{ section.settings.quote | escape }}”<cite>— {{ section.settings.quote_by | escape }}</cite></blockquote>
+      </a>
+      <div class="ptg-hero__side">
+        <a class="ptg-showcard ptg-showcard--yellow" href="#ptg-studio" data-ptg-pick='{"kind":"tee","occasion":"newborn","color":"white"}'>
+          <span class="ptg-chip ptg-chip--orange">NEWBORN STAR</span>
+          <canvas class="ptg-mock" width="420" height="470" data-ptg-mockup='{"kind":"tee","occasion":"newborn","color":"white"}' role="img" aria-label="Newborn superstar T-shirt preview"></canvas>
+          <span class="ptg-showcard__label">Welcome To The World</span>
+        </a>
+        <div class="ptg-showcard ptg-showcard--info">
+          <div class="ptg-showcard__meta"><span>GIFT BOX INCLUDED</span><span class="ptg-green">48hr Fast Ship</span></div>
+          <p>{{ section.settings.box_text | escape }}</p>
+          <a href="#ptg-studio" data-ptg-scroll="ptg-studio" class="ptg-link">Upload Your 5 Photos →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PTG Hero",
+  "settings": [
+    { "type": "text", "id": "badge", "label": "Badge", "default": "NO MORE BORING GIFTS • 90S SUPERSTAR PHOTO PRINTS" },
+    { "type": "text", "id": "heading_plain", "label": "Heading", "default": "Forget Boring Gifts." },
+    { "type": "text", "id": "heading_accent", "label": "Heading (orange italic)", "default": "Turn Their Best Photos Into a 90s Hollywood Superstar Shirt." },
+    { "type": "textarea", "id": "text", "label": "Description", "default": "No more boring gift cards or flowers that fade away. Upload 5 favorite photos of your baby, partner, parents, or best friend—and watch their eyes light up when they open a surprise gift nobody expects." },
+    { "type": "text", "id": "cta_primary", "label": "Primary button", "default": "Start Creating Your Gift" },
+    { "type": "text", "id": "cta_secondary", "label": "Secondary button", "default": "Explore Bundle Savings" },
+    { "type": "text", "id": "main_badge", "label": "Featured badge", "default": "#1 Surprise Gift" },
+    { "type": "text", "id": "main_price", "label": "Featured price badge", "default": "$44.95 AUD" },
+    { "type": "text", "id": "quote", "label": "Testimonial (placeholder until real)", "default": "Nobody at the party saw this coming—best gift ever!" },
+    { "type": "text", "id": "quote_by", "label": "Testimonial author", "default": "Priya & Dev, Sydney NSW" },
+    { "type": "text", "id": "box_text", "label": "Gift box text", "default": "Arrives folded in a luxury gift box, ready to make them smile." }
+  ],
+  "blocks": [
+    {
+      "type": "trust",
+      "name": "Trust card",
+      "settings": [
+        { "type": "select", "id": "icon", "label": "Icon", "default": "star", "options": [ { "value": "star", "label": "Rating" }, { "value": "photo", "label": "Photo" }, { "value": "eye", "label": "Eye" } ] },
+        { "type": "text", "id": "icon_text", "label": "Rating text", "default": "4.9★" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Verified Reviews" },
+        { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "2,840+ Happy Orders" }
+      ]
+    }
+  ],
+  "max_blocks": 3,
+  "presets": [
+    {
+      "name": "PTG Hero",
+      "blocks": [
+        { "type": "trust", "settings": { "icon": "star", "icon_text": "4.9★", "title": "Verified Reviews", "subtitle": "2,840+ Happy Orders" } },
+        { "type": "trust", "settings": { "icon": "photo", "title": "5-Photo Superstar", "subtitle": "Collage Engine" } },
+        { "type": "trust", "settings": { "icon": "eye", "title": "Preview Before Buy", "subtitle": "See Live On Fabric" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

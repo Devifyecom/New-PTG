@@ -1,0 +1,67 @@
+{{ 'ptg-base.css' | asset_url | stylesheet_tag }}
+<section class="ptg-section ptg-section--dark" id="ptg-bundles" {{ section.shopify_attributes }}>
+  <div class="ptg-container">
+    <div class="ptg-head ptg-head--center">
+      <span class="ptg-pill ptg-pill--solid">{{ section.settings.eyebrow | escape }}</span>
+      <h2 class="ptg-h2">{{ section.settings.heading | escape }}</h2>
+      <p class="ptg-head__text">{{ section.settings.text }}</p>
+    </div>
+    <div class="ptg-grid ptg-grid--3 ptg-bundles" data-ptg-bundle-cards>
+      {%- for block in section.blocks -%}
+        <article class="ptg-bcard{% if block.settings.featured %} ptg-bcard--featured{% endif %}" data-ptg-bundle-card="{{ block.settings.count }}" {{ block.shopify_attributes }}>
+          <div class="ptg-bcard__top">
+            <span class="ptg-chip ptg-chip--gold">{{ block.settings.badge | escape }}</span>
+            <span class="ptg-bcard__save" data-ptg-b-save></span>
+          </div>
+          <h3>{{ block.settings.title | escape }}</h3>
+          <p class="ptg-bcard__desc">{{ block.settings.text | escape }}</p>
+          <div class="ptg-bcard__price"><strong data-ptg-b-final>—</strong> <s data-ptg-b-orig></s></div>
+          <p class="ptg-bcard__per">Only <b data-ptg-b-per>—</b> for each gift</p>
+          <ul>
+            <li>{{ block.settings.count }} Custom Photo Gifts</li>
+            <li>Save <span data-ptg-b-pct>0</span>% Right Away</li>
+            <li>{{ block.settings.shipping | escape }}</li>
+            <li>{{ block.settings.count }} Luxury Gift Boxes</li>
+          </ul>
+          <button type="button" class="ptg-btn ptg-btn--block {% if block.settings.featured %}ptg-btn--primary{% else %}ptg-btn--white{% endif %}" data-ptg-bundle="{{ block.settings.count }}">SELECT {{ block.settings.count }}-GIFT PACK →</button>
+        </article>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PTG Bundles",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "FAMILY & PARTY GROUP PACKS" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Order Together & Save Up to 35% Off" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Planning a birthday party, family gathering, or wedding trip? Every pack includes <strong>Free Express Shipping</strong> anywhere in Australia.</p>" }
+  ],
+  "blocks": [
+    {
+      "type": "bundle",
+      "name": "Bundle card",
+      "settings": [
+        { "type": "select", "id": "count", "label": "Gifts in pack", "default": "3", "options": [ { "value": "3", "label": "3" }, { "value": "6", "label": "6" }, { "value": "10", "label": "10" } ] },
+        { "type": "text", "id": "badge", "label": "Badge", "default": "15% OFF" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Family & Couple Trio" },
+        { "type": "text", "id": "text", "label": "Description", "default": "Great for couples, parents, or keeping one for yourself while gifting two." },
+        { "type": "text", "id": "shipping", "label": "Shipping line", "default": "FREE Express Shipping" },
+        { "type": "checkbox", "id": "featured", "label": "Featured card", "default": false }
+      ]
+    }
+  ],
+  "max_blocks": 3,
+  "presets": [
+    {
+      "name": "PTG Bundles",
+      "blocks": [
+        { "type": "bundle", "settings": { "count": "3", "badge": "15% OFF", "title": "Family & Couple Trio", "text": "Great for couples, parents, or keeping one for yourself while gifting two.", "shipping": "FREE Express Shipping" } },
+        { "type": "bundle", "settings": { "count": "6", "badge": "25% OFF • MOST POPULAR", "title": "Birthday & Bridal Group Pack", "text": "Our #1 pack for big birthday parties, family holidays, and wedding trips.", "shipping": "FREE Priority Express Shipping", "featured": true } },
+        { "type": "bundle", "settings": { "count": "10", "badge": "35% OFF • BIGGEST SAVINGS", "title": "Whole Family Reunion Pack", "text": "Dress the whole family or party group at our lowest studio price per gift.", "shipping": "FREE Priority Express Shipping" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

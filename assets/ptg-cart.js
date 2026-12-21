@@ -1,0 +1,78 @@
+/* PrintToGift cart integration: prepares production files, then adds every gift to the
+   Shopify cart as its own line item through the Ajax Cart API. */
+(function () {
+  'use strict';
+  const PTG = (window.PTG = window.PTG || {});
+
+  function say(cb, msg) { if (cb) cb(msg); }
+
+  /** Persist everything fulfilment needs for one gift. Returns hidden property values. */
+  async function prepareGift(g, idx, total, progress) {
+    const tag = total > 1 ? 'gift ' + (idx + 1) + ' of ' + total : 'your gift';
+    const props = {};
+    if (!PTG.uploader.configured()) { props._storage = 'NONE (test mode - no print files)'; return props; }
+
+    // 1) any photo not yet stored
+    for (let i = 0; i < 5; i++) {
+      const p = g.photos[i];
+      if (!p.remoteUrl) {
+        say(progress, 'Saving photo ' + (i + 1) + ' for ' + tag + '…');
+        p.remoteUrl = await PTG.uploader.upload(p.file, 'photo', g.id, p.name);
+      }
+      props['_photo_' + (i + 1)] = p.remoteUrl;
+    }
+    const design = g.toDesign();
+    // 2) print-ready artwork
+    say(progress, 'Creating print file for ' + tag + '…');
+    const prod = await PTG.render.production(design);
+    props._artwork = await PTG.uploader.upload(prod.blob, 'artwork', g.id, 'artwork-' + prod.width + 'x' + prod.height + '.png');
+    props._artwork_px = prod.width + 'x' + prod.height;
+    // 3) cart thumbnail
+    const thumb = await PTG.render.thumbnail(design, 600);
+    props._preview = await PTG.uploader.upload(thumb, 'preview', g.id, 'preview.jpg');
+    // 4) reproducible design config
+    const cfg = g.toConfig();
+    props._config = await PTG.uploader.upload(new Blob([JSON.stringify(cfg)], { type: 'application/json' }), 'config', g.id, 'design.json');
+    props._adjust = JSON.stringify(cfg.photos.map((p) => [p.zoom, p.x, p.y]));
+    return props;
+  }
+
+  async function addGifts(gifts, progress) {
+    const n = gifts.length, pct = PTG.tierPct(n);
+    const items = [];
+    for (let i = 0; i < n; i++) {
+      const g = gifts[i];
+      const hidden = await prepareGift(g, i, n, progress);
+      const properties = Object.assign({
+        Occasion: PTG.occasion(g.occasion).name,
+        Headline: g.headline,
+        Subtitle: g.subtitle,
+        'Glow colour': PTG.glow(g.glow).name,
+      }, hidden, {
+        _design_id: g.id,
+        _gift_no: (i + 1) + '/' + n,
+        _bundle: n + '-gifts-' + pct + 'pct',
+      });
+      items.push({ id: g.variantId, quantity: 1, properties });
+    }
+    say(progress, 'Adding to your bag…');
+    const res = await fetch(PTG.catalog.routes.cartAdd + '.js', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ items, sections: 'cart-drawer,cart-icon-bubble', sections_url: window.location.pathname }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.description || data.message || 'Shopify could not add this to your bag (' + res.status + ').');
+
+    const drawer = document.querySelector('cart-drawer');
+    if (drawer && data.sections) {
+      drawer.renderContents(data);
+    } else {
+      window.location.href = PTG.catalog.routes.cart;
+    }
+    fetch('/cart.js').then((r) => r.json()).then((c) => PTG.setCartCount && PTG.setCartCount(c.item_count)).catch(() => {});
+    return data;
+  }
+
+  PTG.cart = { addGifts };
+})();

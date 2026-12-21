@@ -1,0 +1,24 @@
+{{ 'ptg-base.css' | asset_url | stylesheet_tag }}
+<section class="ptg-section" id="ptg-moments" {{ section.shopify_attributes }}>
+  <div class="ptg-container">
+    <div class="ptg-head ptg-head--center">
+      <p class="ptg-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      <h2 class="ptg-h2">{{ section.settings.heading | escape }}</h2>
+      <p class="ptg-head__text">{{ section.settings.text | escape }}</p>
+    </div>
+    {%- comment -%} Cards are generated from the occasion list in ptg-core.js so the gallery, studio buttons and templates stay in sync. {%- endcomment -%}
+    <div class="ptg-grid ptg-grid--5" data-ptg-occasion-cards></div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PTG Moments",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "10 UNFORGETTABLE LIFE MOMENTS" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Celebrate Every Special Moment Together" },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Every moment works on all 4 keepsakes (T-Shirt, Blanket, Hoodie, or Beach Towel). Tap any card to load that style right into the Live Studio." }
+  ],
+  "presets": [{ "name": "PTG Moments" }]
+}
+{% endschema %}

@@ -1,0 +1,23 @@
+{%- liquid
+  assign msgs = settings.ptg_announce_1 | append: '|' | append: settings.ptg_announce_2 | append: '|' | append: settings.ptg_announce_3
+  assign msg_list = msgs | split: '|'
+-%}
+
+<div class="ptg-announce" role="region" {{ section.shopify_attributes }} aria-label="Announcements">
+  <div class="ptg-announce__inner">
+    {%- for m in msg_list -%}
+      {%- if m != blank -%}
+        {%- unless forloop.first -%}<span class="ptg-announce__dot" aria-hidden="true"></span>{%- endunless -%}
+        <span class="ptg-announce__item{% if forloop.first %} ptg-announce__item--gold{% endif %}">
+          {%- if forloop.first -%}<span aria-hidden="true">★</span> {% endif -%}
+          {{ m | escape }}
+        </span>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</div>
+
+
+{% schema %}
+{ "name": "PTG Announcement bar", "settings": [ { "type": "paragraph", "content": "Messages are edited in Theme settings > PrintToGift studio." } ] }
+{% endschema %}

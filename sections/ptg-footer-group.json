@@ -1,0 +1,6 @@
+{
+  "name": "PTG footer",
+  "type": "footer",
+  "sections": { "ptg-footer": { "type": "ptg-footer", "settings": {} } },
+  "order": ["ptg-footer"]
+}

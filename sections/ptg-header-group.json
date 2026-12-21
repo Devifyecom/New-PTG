@@ -1,0 +1,9 @@
+{
+  "name": "PTG header",
+  "type": "header",
+  "sections": {
+    "ptg-announcement": { "type": "ptg-announcement", "settings": {} },
+    "ptg-header": { "type": "ptg-header", "settings": {} }
+  },
+  "order": ["ptg-announcement", "ptg-header"]
+}

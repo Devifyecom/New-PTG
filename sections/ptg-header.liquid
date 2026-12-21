@@ -1,0 +1,65 @@
+{{ 'ptg-base.css' | asset_url | stylesheet_tag }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700;1,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@700;900&display=swap"
+>
+{% render 'ptg-catalog' %}
+<script src="{{ 'ptg-core.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'ptg-renderer.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'ptg-main.js' | asset_url }}" defer="defer"></script>
+
+<header class="ptg-header" data-ptg-header {{ section.shopify_attributes }}>
+  <div class="ptg-container ptg-header__inner">
+    <a class="ptg-logo" href="{{ routes.root_url }}" aria-label="{{ shop.name }}">
+      <span class="ptg-logo__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
+      </span>
+      <span class="ptg-logo__text">
+        <span class="ptg-logo__name">{{ section.settings.brand_name }}</span>
+        <span class="ptg-logo__tag">{{ section.settings.tagline }}</span>
+      </span>
+    </a>
+
+    <nav class="ptg-nav" aria-label="Primary">
+      <a href="{{ routes.root_url }}#ptg-products" data-ptg-scroll="ptg-products">Choose Product</a>
+      <a href="{{ routes.root_url }}#ptg-studio" data-ptg-scroll="ptg-studio">5-Photo Studio <span class="ptg-live">LIVE</span></a>
+      <a href="{{ routes.root_url }}#ptg-moments" data-ptg-scroll="ptg-moments">Moments &amp; Occasions</a>
+      <a href="{{ routes.root_url }}#ptg-bundles" data-ptg-scroll="ptg-bundles">Bundle &amp; Save</a>
+      <a href="{{ routes.root_url }}#ptg-reviews" data-ptg-scroll="ptg-reviews">Reviews</a>
+    </nav>
+
+    <div class="ptg-header__actions">
+      <a href="{{ routes.cart_url }}" class="ptg-bag" id="cart-icon-bubble" aria-label="Gift Bag">
+        {% render 'ptg-bag' %}
+      </a>
+      <button type="button" class="ptg-burger" data-ptg-menu-open aria-label="Open menu" aria-controls="ptg-drawer" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="ptg-drawer" id="ptg-drawer" data-ptg-drawer hidden>
+  <div class="ptg-drawer__overlay" data-ptg-menu-close></div>
+  <div class="ptg-drawer__panel" role="dialog" aria-modal="true" aria-label="Menu">
+    <button type="button" class="ptg-drawer__close" data-ptg-menu-close aria-label="Close menu">&times;</button>
+    <a href="{{ routes.root_url }}#ptg-products" data-ptg-scroll="ptg-products">Choose Product</a>
+    <a href="{{ routes.root_url }}#ptg-studio" data-ptg-scroll="ptg-studio">5-Photo Studio <span class="ptg-live">LIVE</span></a>
+    <a href="{{ routes.root_url }}#ptg-moments" data-ptg-scroll="ptg-moments">Moments &amp; Occasions</a>
+    <a href="{{ routes.root_url }}#ptg-bundles" data-ptg-scroll="ptg-bundles">Bundle &amp; Save</a>
+    <a href="{{ routes.root_url }}#ptg-reviews" data-ptg-scroll="ptg-reviews">Reviews</a>
+    <a href="{{ routes.cart_url }}" class="ptg-drawer__cart">Gift Bag (<span data-ptg-cart-count>{{ cart.item_count }}</span>)</a>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "PTG Header",
+  "settings": [
+    { "type": "text", "id": "brand_name", "label": "Brand name", "default": "PrintToGift" },
+    { "type": "text", "id": "tagline", "label": "Tagline", "default": "Memories You Can Wear" }
+  ]
+}
+{% endschema %}
