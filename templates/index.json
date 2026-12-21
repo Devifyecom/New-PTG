@@ -231,7 +231,8 @@
             "headline": "He laughed so hard when he opened the box!",
             "text": "My best friend always posts model photos on Instagram, so we made him this Hollywood Superstar shirt for his birthday. Nobody expected it—everyone at dinner wanted a photo!",
             "name": "Jason & Chloe T.",
-            "location": "Melbourne, VIC"
+            "location": "Melbourne, VIC",
+            "image": "shopify://shop_images/PDP-17.jpg"
           }
         },
         "review-2": {
@@ -244,7 +245,8 @@
             "headline": "Grandma cried happy tears on her birthday!",
             "text": "We put all 5 grandkids on the Sherpa blanket for Grandma. The blanket is super soft and warm, and the photos look bright and clear. Fast delivery to Sydney in 3 days!",
             "name": "Rajesh & Anita P.",
-            "location": "Sydney, NSW"
+            "location": "Sydney, NSW",
+            "image": "shopify://shop_images/onepage-blanket-wyl_02-1.webp"
           }
         },
         "review-3": {
@@ -257,7 +259,8 @@
             "headline": "My husband wears his anniversary shirt everywhere!",
             "text": "I wanted something more meaningful than a normal gift card for our anniversary. I put 5 of our favorite couple photos on this vintage tee and he loved it so much!",
             "name": "Mei Lin W.",
-            "location": "Brisbane, QLD"
+            "location": "Brisbane, QLD",
+            "image": "shopify://shop_images/f8fc5d45-e48d-4abd-83a4-52ca78f365f5.webp"
           }
         }
       },

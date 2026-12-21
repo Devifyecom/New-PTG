@@ -13,7 +13,11 @@
         <article class="ptg-review" {{ block.shopify_attributes }}>
           <div class="ptg-review__media">
             <span class="ptg-chip">{{ block.settings.product_label | escape }}</span>
+            {%- if block.settings.image != blank -%}
+              {{ block.settings.image | image_url: width: 900 | image_tag: class: 'ptg-mock ptg-mock--photo', width: 520, height: 520, loading: 'lazy', alt: block.settings.product_label, style: 'aspect-ratio: 1 / 1' }}
+            {%- else -%}
             <canvas class="ptg-mock" width="520" height="520" data-ptg-mockup='{"kind":"{{ block.settings.kind }}","occasion":"{{ block.settings.occasion }}","color":"{{ block.settings.color }}"}' role="img" aria-label="{{ block.settings.product_label | escape }}"></canvas>
+            {%- endif -%}
           </div>
           <div class="ptg-review__body">
             <div class="ptg-stars" aria-label="5 out of 5 stars">★★★★★</div>
@@ -44,6 +48,7 @@
         { "type": "select", "id": "kind", "label": "Mockup", "default": "tee", "options": [ { "value": "tee", "label": "T-Shirt" }, { "value": "blanket", "label": "Blanket" }, { "value": "hoodie", "label": "Hoodie" }, { "value": "towel", "label": "Towel" } ] },
         { "type": "text", "id": "occasion", "label": "Design id", "default": "best-friend" },
         { "type": "text", "id": "color", "label": "Colour", "default": "black" },
+        { "type": "image_picker", "id": "image", "label": "Review image (Files). Falls back to the store product photo" },
         { "type": "text", "id": "product_label", "label": "Product label", "default": "Best Friend Star Tee" },
         { "type": "text", "id": "headline", "label": "Headline", "default": "He laughed so hard when he opened the box!" },
         { "type": "textarea", "id": "text", "label": "Review", "default": "My best friend always posts model photos on Instagram, so we made him this Hollywood Superstar shirt for his birthday. Nobody expected it—everyone at dinner wanted a photo!" },
