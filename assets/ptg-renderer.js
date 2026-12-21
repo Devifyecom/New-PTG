@@ -28,7 +28,8 @@
 
   /* ---------- collage layouts: [x,y,w,h] in collage-local units; heart = {cx,cy,s} ---------- */
   const LAYOUTS = {
-    hero: { slots: [[0.16, 0.1, 0.68, 0.62], [0, 0.02, 0.34, 0.38], [0, 0.56, 0.42, 0.44], [0.6, 0.6, 0.4, 0.4]], heart: { cx: 0.77, cy: 0.15, s: 0.3 } },
+    /* hero = the reference cluster: big star in the middle, two faces behind it (top-left / top-right) and two in front (bottom-left / bottom-right). No heart. */
+    hero: { slots: [[0.25, 0.24, 0.5, 0.76], [0, 0.06, 0.34, 0.56], [0.63, 0.03, 0.37, 0.58], [0.02, 0.5, 0.34, 0.5], [0.63, 0.48, 0.37, 0.52]], order: [1, 2, 0, 3, 4], cluster: true },
     split: { slots: [[0, 0, 0.58, 0.64], [0.58, 0.2, 0.42, 0.44], [0, 0.64, 0.5, 0.36], [0.5, 0.64, 0.5, 0.36]], heart: { cx: 0.83, cy: 0.09, s: 0.24 } },
     mosaic: { slots: [[0.2, 0.18, 0.6, 0.54], [0, 0, 0.5, 0.26], [0.5, 0, 0.5, 0.26], [0, 0.72, 1, 0.28]], heart: { cx: 0.82, cy: 0.44, s: 0.26 } },
   };
@@ -39,11 +40,17 @@
     const L = LAYOUTS[layoutId] || LAYOUTS.hero;
     const toArt = (r) => ({ x: COLLAGE.x + r[0] * COLLAGE.w, y: COLLAGE.y + r[1] * COLLAGE.h, w: r[2] * COLLAGE.w, h: r[3] * COLLAGE.h });
     const rects = L.slots.map(toArt);
+    if (!L.heart) return rects;
     // heart is square in PIXELS: s is a fraction of collage width.
     const hw = L.heart.s * COLLAGE.w, hh = hw * aspect;
     rects.push({ x: COLLAGE.x + L.heart.cx * COLLAGE.w - hw / 2, y: COLLAGE.y + L.heart.cy * COLLAGE.h - hh / 2, w: hw, h: hh, heart: true });
     return rects;
   }
+
+  const layoutOf = (id) => LAYOUTS[id] || LAYOUTS.hero;
+  /** Slot indexes from front to back (for hit-testing). */
+  const hitOrder = (id) => (layoutOf(id).order || [1, 2, 3, 0, 4]).slice().reverse();
+  const hasHeart = (id) => !!layoutOf(id).heart;
 
   /* ---------- helpers ---------- */
   function rr(ctx, x, y, w, h, r) {
@@ -153,7 +160,8 @@
     const lc = layer.getContext('2d');
     const rects = slotRects(occ.layout, aspect);
     const pxRects = rects.map((r) => ({ x: r.x * W, y: r.y * H, w: r.w * W, h: r.h * H, heart: r.heart }));
-    const order = [1, 2, 3, 0]; // supporting photos first, star photo on top
+    const LY = layoutOf(occ.layout), cluster = !!LY.cluster;
+    const order = cluster ? LY.order : [1, 2, 3, 0]; // supporting photos first, star photo on top
     order.forEach((i) => {
       const r = pxRects[i], ph = design.photos && design.photos[i];
       lc.save(); rr(lc, r.x, r.y, r.w, r.h, W * 0.012); lc.clip();
@@ -161,26 +169,40 @@
       lc.restore();
     });
     // soft glowing edge on the star photo
-    lc.save(); lc.shadowColor = glow; lc.shadowBlur = W * 0.03; lc.strokeStyle = glow + '99'; lc.lineWidth = W * 0.004;
-    rr(lc, pxRects[0].x, pxRects[0].y, pxRects[0].w, pxRects[0].h, W * 0.012); lc.stroke(); lc.restore();
+    if (!cluster) {
+      lc.save(); lc.shadowColor = glow; lc.shadowBlur = W * 0.03; lc.strokeStyle = glow + '99'; lc.lineWidth = W * 0.004;
+      rr(lc, pxRects[0].x, pxRects[0].y, pxRects[0].w, pxRects[0].h, W * 0.012); lc.stroke(); lc.restore();
+    }
     halftone(lc, W, H);
+    if (cluster) { ctx.save(); ctx.shadowColor = glow; ctx.shadowBlur = W * 0.025; ctx.drawImage(layer, 0, 0); ctx.restore(); }
     ctx.drawImage(layer, 0, 0);
 
+    if (cluster) { // little star sparkles like the reference
+      [[0.5, 0.115, 0.05], [0.14, 0.2, 0.034], [0.88, 0.22, 0.04]].forEach((s) => {
+        const sx = s[0] * W, sy = s[1] * H, sr = s[2] * W;
+        ctx.save(); ctx.translate(sx, sy); ctx.fillStyle = '#fff'; ctx.shadowColor = glow; ctx.shadowBlur = sr * 0.9;
+        ctx.beginPath();
+        for (let k = 0; k < 8; k++) { const a = (Math.PI / 4) * k, rr2 = k % 2 ? sr * 0.22 : sr; ctx.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2); }
+        ctx.closePath(); ctx.fill(); ctx.restore();
+      });
+    }
+    if (!cluster) {
     // heart photo (slot #5)
-    const hr = pxRects[4], ph5 = design.photos && design.photos[4];
-    ctx.save();
-    ctx.shadowColor = glow; ctx.shadowBlur = W * 0.05;
-    heartPath(ctx, hr.x, hr.y, hr.w, hr.h); ctx.fillStyle = '#000'; ctx.fill();
-    ctx.restore();
-    ctx.save(); heartPath(ctx, hr.x, hr.y, hr.w, hr.h); ctx.clip();
-    if (ph5 && ph5.img) drawPhoto(ctx, ph5.img, hr, ph5); else drawPlaceholder(ctx, hr, 4, design.sample);
-    ctx.restore();
-    ctx.save(); heartPath(ctx, hr.x, hr.y, hr.w, hr.h); ctx.strokeStyle = glow; ctx.lineWidth = W * 0.008; ctx.shadowColor = glow; ctx.shadowBlur = W * 0.02; ctx.stroke(); ctx.restore();
+      const hr = pxRects[4], ph5 = design.photos && design.photos[4];
+      ctx.save();
+      ctx.shadowColor = glow; ctx.shadowBlur = W * 0.05;
+      heartPath(ctx, hr.x, hr.y, hr.w, hr.h); ctx.fillStyle = '#000'; ctx.fill();
+      ctx.restore();
+      ctx.save(); heartPath(ctx, hr.x, hr.y, hr.w, hr.h); ctx.clip();
+      if (ph5 && ph5.img) drawPhoto(ctx, ph5.img, hr, ph5); else drawPlaceholder(ctx, hr, 4, design.sample);
+      ctx.restore();
+      ctx.save(); heartPath(ctx, hr.x, hr.y, hr.w, hr.h); ctx.strokeStyle = glow; ctx.lineWidth = W * 0.008; ctx.shadowColor = glow; ctx.shadowBlur = W * 0.02; ctx.stroke(); ctx.restore();
 
-    // lightning bolt accent
-    ctx.save(); ctx.translate(hr.x + hr.w * 0.78, hr.y + hr.h * 0.78); const bs = W * 0.07;
-    ctx.fillStyle = glow; ctx.globalAlpha = 0.9; ctx.shadowColor = glow; ctx.shadowBlur = W * 0.02;
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(bs * 0.5, 0); ctx.lineTo(bs * 0.28, bs * 0.55); ctx.lineTo(bs * 0.7, bs * 0.55); ctx.lineTo(bs * 0.05, bs * 1.5); ctx.lineTo(bs * 0.22, bs * 0.78); ctx.lineTo(-bs * 0.15, bs * 0.78); ctx.closePath(); ctx.fill(); ctx.restore();
+      // lightning bolt accent
+      ctx.save(); ctx.translate(hr.x + hr.w * 0.78, hr.y + hr.h * 0.78); const bs = W * 0.07;
+      ctx.fillStyle = glow; ctx.globalAlpha = 0.9; ctx.shadowColor = glow; ctx.shadowBlur = W * 0.02;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(bs * 0.5, 0); ctx.lineTo(bs * 0.28, bs * 0.55); ctx.lineTo(bs * 0.7, bs * 0.55); ctx.lineTo(bs * 0.05, bs * 1.5); ctx.lineTo(bs * 0.22, bs * 0.78); ctx.lineTo(-bs * 0.15, bs * 0.78); ctx.closePath(); ctx.fill(); ctx.restore();
+    }
 
     // headline + subtitle
     const hl = String(design.headline || '').toUpperCase(), sb = String(design.subtitle || '').toUpperCase();
@@ -420,6 +442,6 @@
     return fontsPromise;
   }
 
-  PTG.render = { art, preview, mount, production, thumbnail, slotRects, aspectFor, fontsReady, assetsReady, faces: () => assets.faces, KINDS, BASE_W, BASE_H };
+  PTG.render = { art, preview, mount, production, thumbnail, slotRects, hitOrder, hasHeart, aspectFor, fontsReady, assetsReady, faces: () => assets.faces, KINDS, BASE_W, BASE_H };
   assetsReady();
 })();

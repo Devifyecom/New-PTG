@@ -141,7 +141,7 @@
         (src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : (face ? '<img class="ptg-slot__face" src="' + esc(face) + '" alt="" loading="lazy">' : '') + '<span class="ptg-slot__plus" aria-hidden="true">+</span>') +
         '<span class="ptg-slot__n">#' + (i + 1) + '</span>' +
         (src ? '<i class="ptg-slot__dot ptg-slot__dot--' + p.status + '" title="' + p.status + '"></i>' : '') +
-        (i === 4 && src ? '<b class="ptg-slot__heart" aria-hidden="true">♥</b>' : '') + '</button>';
+        (i === 4 && src && PTG.render.hasHeart(PTG.occasion(g.occasion).layout) ? '<b class="ptg-slot__heart" aria-hidden="true">♥</b>' : '') + '</button>';
     }).join('');
   }
   const STATUS_TEXT = { empty: '', uploading: 'Uploading…', saved: '✓ Saved', local: 'On this device only', error: 'Upload failed — will retry when you add to bag' };
@@ -341,7 +341,7 @@
     const { rect, aspect } = lastArt;
     const u = { x: (pt.x - rect.x) / rect.w, y: (pt.y - rect.y) / rect.h };
     const rects = PTG.render.slotRects(PTG.occasion(cur().occasion).layout, aspect);
-    for (const i of [4, 0, 3, 2, 1]) { const r = rects[i]; if (u.x >= r.x && u.x <= r.x + r.w && u.y >= r.y && u.y <= r.y + r.h) return i; }
+    for (const i of PTG.render.hitOrder(PTG.occasion(cur().occasion).layout)) { const r = rects[i]; if (u.x >= r.x && u.x <= r.x + r.w && u.y >= r.y && u.y <= r.y + r.h) return i; }
     return -1;
   }
   function maxShift(slot, axis) { // max pan range in artwork-width units

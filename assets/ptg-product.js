@@ -208,7 +208,7 @@
     if (!lastArt) return -1;
     const { rect, aspect } = lastArt, u = { x: (pt.x - rect.x) / rect.w, y: (pt.y - rect.y) / rect.h };
     const rects = PTG.render.slotRects(PTG.occasion(S.occasion).layout, aspect);
-    for (const i of [4, 0, 3, 2, 1]) { const r = rects[i]; if (u.x >= r.x && u.x <= r.x + r.w && u.y >= r.y && u.y <= r.y + r.h) return i; }
+    for (const i of PTG.render.hitOrder(PTG.occasion(S.occasion).layout)) { const r = rects[i]; if (u.x >= r.x && u.x <= r.x + r.w && u.y >= r.y && u.y <= r.y + r.h) return i; }
     return -1;
   }
   function maxShift(slot, axis) {
