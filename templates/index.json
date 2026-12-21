@@ -160,6 +160,18 @@
             "occasion": "pets",
             "image": "shopify://shop_images/PDP-31.jpg"
           }
+        },
+        "occ-partner": {
+          "type": "occasion_image",
+          "settings": {
+            "occasion": "partner"
+          }
+        },
+        "occ-reunion": {
+          "type": "occasion_image",
+          "settings": {
+            "occasion": "reunion"
+          }
         }
       },
       "block_order": [
@@ -170,7 +182,9 @@
         "occ-wedding",
         "occ-maternity",
         "occ-grandparents",
-        "occ-pets"
+        "occ-pets",
+        "occ-partner",
+        "occ-reunion"
       ]
     },
     "bundles": {
