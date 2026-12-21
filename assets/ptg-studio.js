@@ -139,7 +139,7 @@
     $('[data-ptg-slots]').style.setProperty('--n', nS);
     $('[data-ptg-slots]').innerHTML = g.photos.slice(0, nS).map((p, i) => {
       const src = photoThumb(p), face = ((CAT.assets && CAT.assets.faces) || [])[i] || '';
-      return '<button type="button" class="ptg-slot' + (S.slot === i ? ' is-active' : '') + (src ? ' has-photo' : '') + (!src && face ? ' has-sample' : '') + '" data-slot="' + i + '" aria-label="Photo ' + (i + 1) + (src ? ', uploaded' : ', empty') + '" aria-pressed="' + (S.slot === i) + '">' +
+      return '<button type="button" class="ptg-slot' + (S.slot === i ? ' is-active' : '') + (src ? ' has-photo' : '') + (!src && face ? ' has-sample' : '') + '" data-slot="' + i + '" aria-label="Photo ' + (i + 1) + (i === 5 ? ', optional' : '') + (src ? ', uploaded' : ', empty') + '" aria-pressed="' + (S.slot === i) + '">' +
         (src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : (face ? '<img class="ptg-slot__face" src="' + esc(face) + '" alt="" loading="lazy">' : '') + '<span class="ptg-slot__plus" aria-hidden="true">+</span>') +
         '<span class="ptg-slot__n">#' + (i + 1) + '</span>' +
         (src ? '<i class="ptg-slot__dot ptg-slot__dot--' + p.status + '" title="' + p.status + '"></i>' : '') +

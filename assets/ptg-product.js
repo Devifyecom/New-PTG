@@ -127,7 +127,7 @@
     const slotsEl = $('[data-pdp-slots]'); slotsEl.style.setProperty('--n', nS);
     slotsEl.innerHTML = S.photos.slice(0, nS).map((p, i) => {
       const on = i === S.slot;
-      return '<button type="button" class="ptg-pdp__slot' + (on ? ' is-on' : '') + (p.img ? ' has-photo' : '') + (p.busy ? ' is-busy' : '') + '" data-slot="' + i + '" aria-pressed="' + on + '" aria-label="Photo ' + (i + 1) + (p.img ? ', uploaded' : ', empty') + '">' +
+      return '<button type="button" class="ptg-pdp__slot' + (on ? ' is-on' : '') + (p.img ? ' has-photo' : '') + (p.busy ? ' is-busy' : '') + '" data-slot="' + i + '" aria-pressed="' + on + '" aria-label="Photo ' + (i + 1) + (i === 5 ? ', optional' : '') + (p.img ? ', uploaded' : ', empty') + '">' +
         (p.img ? '<img src="' + esc(p.objectUrl) + '" alt="">' : (faceUrl(i) ? '<img class="ptg-pdp__face" src="' + esc(faceUrl(i)) + '" alt="">' : '') + '<span class="ptg-pdp__plus" aria-hidden="true">+</span>') +
         '<em>#' + (i + 1) + '</em>' + (p.img ? '<i class="ptg-pdp__dot' + (p.busy ? ' is-busy' : '') + '"></i>' : '') + '</button>';
     }).join('');
