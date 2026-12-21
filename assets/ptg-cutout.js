@@ -1,7 +1,7 @@
 /* PrintToGift cutout: free, in-browser background remover for photos with a fairly plain background
-   (studio backdrop, wall, sky, white/black/colour). No network, no dependencies.
+   (studio backdrop, wall, sky, white/black/colour). The plain-background path needs no network.
    It learns the background colour from the photo's border, flood-fills inwards from the border, and feathers the edge.
-   Busy or multi-coloured backgrounds are refused (rejects with a message) so a photo is never mangled. */
+   Anything else (people on a busy background) goes to an in-browser AI person cut-out. Failures reject with a message. */
 (function () {
   'use strict';
   const PTG = (window.PTG = window.PTG || {});
@@ -35,7 +35,7 @@
     return { r: best.r / best.n, g: best.g / best.n, b: best.b / best.n, share: best.n / total };
   }
 
-  async function cutout(blob) {
+  async function plainCutout(blob) {
     const img = await load(blob);
     const s = Math.min(1, MAX_EDGE / Math.max(img.naturalWidth, img.naturalHeight));
     const w = Math.max(1, Math.round(img.naturalWidth * s)), h = Math.max(1, Math.round(img.naturalHeight * s));
@@ -95,6 +95,53 @@
     }
     ctx.putImageData(im, 0, 0);
     return new Promise((resolve, reject) => cv.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not save the cut-out.'))), 'image/png'));
+  }
+
+  /* People / busy backgrounds: AI person segmentation (MediaPipe selfie segmenter), loaded only when needed and run
+     entirely in the browser: the photo never leaves the device. */
+  const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+  const MODEL = 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite';
+  let segPromise = null;
+  function segmenter() {
+    if (!segPromise) {
+      segPromise = (async () => {
+        const m = await import(MP + '/vision_bundle.mjs');
+        const fs = await m.FilesetResolver.forVisionTasks(MP + '/wasm');
+        return m.ImageSegmenter.createFromOptions(fs, { baseOptions: { modelAssetPath: MODEL }, runningMode: 'IMAGE', outputConfidenceMasks: true });
+      })();
+      segPromise.catch(() => { segPromise = null; });   // allow a retry after a network failure
+    }
+    return segPromise;
+  }
+  async function personCutout(blob) {
+    const img = await load(blob);
+    const s = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.max(1, Math.round(img.naturalWidth * s)), h = Math.max(1, Math.round(img.naturalHeight * s));
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, w, h);
+    let seg;
+    try { seg = await segmenter(); } catch (e) { throw new Error('The background remover could not load. Check your connection.'); }
+    const res = seg.segment(cv), mask = res.confidenceMasks[0], a = mask.getAsFloat32Array();
+    const im = ctx.getImageData(0, 0, w, h), d = im.data;
+    if (a.length !== w * h) { mask.close(); throw new Error('Could not cut out that photo.'); }
+    let fg = 0;
+    for (let p = 0; p < a.length; p++) {
+      const v = a[p];
+      if (v > 0.5) fg++;
+      d[p * 4 + 3] = Math.round(255 * Math.min(1, Math.max(0, (v - 0.35) / 0.3)));   // soft edge
+    }
+    mask.close();
+    const frac = fg / a.length;
+    if (frac < 0.03) throw new Error('We could not find a person in that photo.');
+    ctx.putImageData(im, 0, 0);
+    return new Promise((resolve, reject) => cv.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not save the cut-out.'))), 'image/png'));
+  }
+
+  /** Plain background first (exact, instant); anything else goes to the AI person cut-out. */
+  async function cutout(blob) {
+    try { return await plainCutout(blob); } catch (e) { /* not a plain background: try the person cut-out */ }
+    return personCutout(blob);
   }
 
   PTG.cutout = cutout;
