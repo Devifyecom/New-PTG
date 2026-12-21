@@ -37,7 +37,7 @@
     { id: 'grandparents', name: 'Grandparents Tribute', headline: 'OUR GREATEST BLESSING', subtitle: 'BEST GRANDMA & GRANDPA', glow: 'purple', layout: 'hero', card: 'blanket', cardColor: 'navy', text: 'Parents and grandparents never ask for expensive things—they only want their family close. Put all the grandkids on one soft blanket or shirt that warms their heart every single day.' },
     { id: 'partner', name: 'Romantic Partner', headline: 'I LOVE MY GIRLFRIEND', subtitle: 'MY FAVORITE PERSON', glow: 'pink', layout: 'hero', card: 'tee', cardColor: 'black', text: 'Show off the person who owns your heart every single day. Put 5 of your cutest selfies together on a shirt they will never stop wearing.' },
     { id: 'pets', name: 'Beloved Pets', headline: 'BEST FRIEND FOREVER', subtitle: 'OUR FUR BABY SUPERSTAR', glow: 'orange', layout: 'mosaic', card: 'tee', cardColor: 'pink', text: 'They are not just pets—they are family who love us unconditionally. Turn their cutest and funniest photos into a vintage tribute you can wear anywhere.' },
-    { id: 'reunion', name: 'Family Reunion', headline: 'STRONGER TOGETHER', subtitle: 'OUR BEAUTIFUL FAMILY', glow: 'green', layout: 'split', card: 'towel', cardColor: 'beige', text: 'Bring brothers, sisters, and parents closer together for holidays and group photos. A matching keepsake pack that turns every family trip into a lasting memory.' },
+    { id: 'reunion', name: 'Family Reunion', headline: 'STRONGER TOGETHER', subtitle: 'OUR BEAUTIFUL FAMILY', glow: 'green', layout: 'split', card: 'frame', cardColor: 'black', text: 'Bring brothers, sisters, and parents closer together for holidays and group photos. A matching keepsake pack that turns every family trip into a lasting memory.' },
   ];
   PTG.occasion = (id) => PTG.OCCASIONS.find((o) => o.id === id) || PTG.OCCASIONS[0];
   PTG.glow = (id) => PTG.GLOWS.find((g) => g.id === id) || PTG.GLOWS[0];
@@ -89,7 +89,7 @@
   };
 
   /* ---------- product helpers ---------- */
-  PTG.kinds = () => ['tee', 'blanket', 'hoodie', 'towel'].filter((k) => catalog.products[k]);
+  PTG.kinds = () => ['tee', 'blanket', 'hoodie', 'frame', 'towel'].filter((k) => catalog.products[k]);
   const norm = (s) => String(s || '').toLowerCase();
   PTG.optionIndex = function (product, re) {
     return (product.options || []).findIndex((o) => re.test(norm(typeof o === 'string' ? o : o.name)));

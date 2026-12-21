@@ -81,12 +81,12 @@
         "keepsake-4": {
           "type": "keepsake",
           "settings": {
-            "kind": "towel",
-            "badge": "Summer Holiday Hit",
-            "title": "Oversized Resort Beach Towel",
-            "subtitle": "Sand-Free Quick-Dry Velour Microfiber",
+            "kind": "frame",
+            "badge": "Gallery Wall Favorite",
+            "title": "Custom Framed Wall Art",
+            "subtitle": "Gallery-Quality Print, Ready To Hang",
             "occasion": "reunion",
-            "color": "beige"
+            "color": "black"
           }
         }
       },

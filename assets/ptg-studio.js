@@ -188,7 +188,7 @@
     $('[data-ptg-size-wrap]').hidden = !sizes.length;
     $('[data-ptg-sizes]').innerHTML = sizes.map((s) => {
       const ok = matching(p, g.color, s).some((v) => v.available);
-      return '<button type="button" role="radio" aria-checked="' + (g.size === s) + '" class="ptg-pillbtn' + (g.size === s ? ' is-active' : '') + '" data-size="' + esc(s) + '"' + (ok ? '' : ' disabled') + '>' + esc(s) + (ok ? '' : ' · sold out') + '</button>';
+      return '<button type="button" role="radio" aria-checked="' + (g.size === s) + '" class="ptg-pillbtn' + (g.size === s ? ' is-active' : '') + '" data-size="' + esc(s) + '"' + (ok ? '' : ' disabled') + '>' + esc(String(s).replace(/\s*\((horizontal|vertical)\)/i, '')) + (ok ? '' : ' · sold out') + '</button>';
     }).join('');
     $('[data-ptg-product-tag]').textContent = productShort(g) + (g.colorName ? ' • ' + g.colorName : '');
   }
@@ -521,7 +521,7 @@
   function setupNote() {
     const n = $('[data-ptg-setup-note]'); const msgs = [];
     if (!PTG.uploader.configured()) msgs.push(CAT.storage.testMode ? 'Test mode: no upload endpoint, so orders will have NO print files.' : 'No upload endpoint configured (Theme settings → PrintToGift studio). Customers cannot add to bag until it is set.');
-    const missing = ['tee', 'blanket', 'hoodie', 'towel'].filter((k) => !CAT.products[k]);
+    const missing = ['tee', 'blanket', 'hoodie', 'frame'].filter((k) => !CAT.products[k]);
     if (missing.length) msgs.push('Products not set for: ' + missing.join(', ') + '.');
     if (msgs.length && window.Shopify && Shopify.designMode) { n.textContent = msgs.join(' '); n.hidden = false; }
   }

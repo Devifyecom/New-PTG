@@ -9,7 +9,7 @@
       <p class="ptg-head__text">{{ section.settings.text | escape }}</p>
     </div>
 
-    {%- if settings.ptg_product_tee == blank and settings.ptg_product_blanket == blank and settings.ptg_product_hoodie == blank and settings.ptg_product_towel == blank -%}
+    {%- if settings.ptg_product_tee == blank and settings.ptg_product_blanket == blank and settings.ptg_product_hoodie == blank and settings.ptg_product_frame == blank -%}
       <p class="ptg-notice">Choose the four keepsake products in Theme settings → PrintToGift studio.</p>
     {%- endif -%}
 
@@ -49,14 +49,14 @@
   "settings": [
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "STEP 01 • CHOOSE YOUR KEEPSAKE" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "4 Beautiful Ways To Keep Memories Close" },
-    { "type": "textarea", "id": "text", "label": "Text", "default": "Pick a heavy vintage t-shirt, cozy Sherpa blanket, warm oversized hoodie, or resort beach towel. Click any card to design it below." }
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Pick a heavy vintage t-shirt, cozy Sherpa blanket, warm oversized hoodie, or framed wall art. Click any card to design it below." }
   ],
   "blocks": [
     {
       "type": "keepsake",
       "name": "Keepsake card",
       "settings": [
-        { "type": "select", "id": "kind", "label": "Product slot (set the product in Theme settings)", "default": "tee", "options": [ { "value": "tee", "label": "T-Shirt" }, { "value": "blanket", "label": "Blanket" }, { "value": "hoodie", "label": "Hoodie" }, { "value": "towel", "label": "Beach towel" } ] },
+        { "type": "select", "id": "kind", "label": "Product slot (set the product in Theme settings)", "default": "tee", "options": [ { "value": "tee", "label": "T-Shirt" }, { "value": "blanket", "label": "Blanket" }, { "value": "hoodie", "label": "Hoodie" }, { "value": "frame", "label": "Framed wall art" }, { "value": "towel", "label": "Beach towel (legacy)" } ] },
         { "type": "text", "id": "badge", "label": "Badge", "default": "#1 Most Gifted" },
         { "type": "text", "id": "title", "label": "Title", "default": "Heavyweight Vintage T-Shirt" },
         { "type": "text", "id": "subtitle", "label": "Description", "default": "240GSM Combed Cotton, Garment-Dyed" },
@@ -73,7 +73,7 @@
         { "type": "keepsake", "settings": { "kind": "tee", "badge": "#1 Most Gifted", "title": "Heavyweight Vintage T-Shirt", "subtitle": "240GSM Combed Cotton, Garment-Dyed", "occasion": "newborn", "color": "black" } },
         { "type": "keepsake", "settings": { "kind": "blanket", "badge": "Cozy Family Favorite", "title": "Plush Sherpa Memory Blanket", "subtitle": "Ultra-Soft Fleece & Sherpa Backing, 150×200cm", "occasion": "grandparents", "color": "navy" } },
         { "type": "keepsake", "settings": { "kind": "hoodie", "badge": "Winter Favorite", "title": "450GSM Oversized Hoodie", "subtitle": "Heavyweight Drop-Shoulder Fleece", "occasion": "anniversary", "color": "green" } },
-        { "type": "keepsake", "settings": { "kind": "towel", "badge": "Summer Holiday Hit", "title": "Oversized Resort Beach Towel", "subtitle": "Sand-Free Quick-Dry Velour Microfiber", "occasion": "reunion", "color": "beige" } }
+        { "type": "keepsake", "settings": { "kind": "frame", "badge": "Gallery Wall Favorite", "title": "Custom Framed Wall Art", "subtitle": "Gallery-Quality Print, Ready To Hang", "occasion": "reunion", "color": "black" } }
       ]
     }
   ]
