@@ -40,6 +40,12 @@
     const L = LAYOUTS[layoutId] || LAYOUTS.hero;
     const toArt = (r) => ({ x: COLLAGE.x + r[0] * COLLAGE.w, y: COLLAGE.y + r[1] * COLLAGE.h, w: r[2] * COLLAGE.w, h: r[3] * COLLAGE.h });
     const rects = L.slots.map(toArt);
+    // wide frames: a dedicated landscape arrangement. Every photo is portrait-shaped and sized from the frame HEIGHT,
+    // so the faces keep their proportions and nothing runs into the headline or subtitle (units: xl from centre, y/h of artwork height).
+    if (L.cluster && aspect > 1.05) {
+      const c = aspect / 2, R = (xl, y, wh, hh) => ({ x: (c + xl) / aspect, y, w: wh / aspect, h: hh });
+      return [R(-0.21, 0.31, 0.42, 0.57), R(-0.55, 0.22, 0.39, 0.5), R(0.16, 0.2, 0.39, 0.5), R(-0.595, 0.44, 0.345, 0.44), R(0.25, 0.42, 0.345, 0.46), R(-0.14, 0.15, 0.28, 0.37)];
+    }
     if (!L.heart) return rects;
     // heart is square in PIXELS: s is a fraction of collage width.
     const hw = L.heart.s * COLLAGE.w, hh = hw * aspect;
