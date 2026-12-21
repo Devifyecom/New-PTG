@@ -214,3 +214,4 @@ html { scroll-padding-top: 90px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 
 .ptg-ocard__body .ptg-btn { padding-inline: 10px; font-size: 14px; white-space: nowrap; }
+.ptg-mock--photo { object-fit: cover; border-radius: 18px; background: #f3f1ed; }

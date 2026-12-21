@@ -33,6 +33,11 @@
             "handle": {{ ptg_p.handle | json }},
             "title": {{ ptg_p.title | json }},
             "options": {{ ptg_p.options | json }},
+            "images": [
+              {%- for img in ptg_p.images limit: 8 -%}
+                {{ img | image_url: width: 900 | json }}{% unless forloop.last %},{% endunless %}
+              {%- endfor -%}
+            ],
             "variants": [
               {%- for v in ptg_p.variants -%}
                 {

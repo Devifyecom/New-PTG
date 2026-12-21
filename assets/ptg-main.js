@@ -69,10 +69,33 @@
     const io = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
       entries.forEach((en) => { if (en.isIntersecting) { io.unobserve(en.target); go(en.target); } });
     }, { rootMargin: '300px' }) : null;
+    // real product photos from the store replace the drawn mockups wherever the product has images
+    const photoCount = {};
+    function usePhoto(c) {
+      let spec; try { spec = JSON.parse(c.dataset.ptgMockup); } catch (e) { return false; }
+      const kind = spec.kind || (PTG.occasion(spec.occasion) || {}).card || 'tee';
+      const prod = PTG.catalog && PTG.catalog.products && PTG.catalog.products[kind];
+      const imgs = prod && prod.images;
+      if (!imgs || !imgs.length) return false;
+      const n = c._ptgPhotoIdx || 0;
+      const img = document.createElement('img');
+      img.className = 'ptg-mock ptg-mock--photo';
+      img.src = imgs[n % imgs.length];
+      img.alt = c.getAttribute('aria-label') || prod.title;
+      img.width = c.width; img.height = c.height; img.loading = 'lazy'; img.decoding = 'async';
+      img.style.aspectRatio = c.width + ' / ' + c.height;
+      c.replaceWith(img);
+      return true;
+    }
     function go(c) {
       if (c._ptgMounted) return; c._ptgMounted = true;
+      if (usePhoto(c)) return;
       try { redraws.push(PTG.render.mount(c, JSON.parse(c.dataset.ptgMockup))); } catch (err) { console.error('PTG mockup failed', err); }
     }
+    els.forEach((c) => {
+      let k = 'tee'; try { const sp = JSON.parse(c.dataset.ptgMockup); k = sp.kind || (PTG.occasion(sp.occasion) || {}).card || 'tee'; } catch (e) { /* keep default */ }
+      c._ptgPhotoIdx = photoCount[k] = (photoCount[k] === undefined ? 0 : photoCount[k] + 1);
+    });
     els.forEach((c) => (io ? io.observe(c) : go(c)));
   }
 
