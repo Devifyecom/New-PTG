@@ -113,7 +113,7 @@
       const manual = fileLinks[o.id]; // a link typed into the Occasion image block wins over the automatic one
       const href = manual || (prod && prod.url ? prod.url + '?moment=' + encodeURIComponent(o.id) : '');
       return '<article class="ptg-ocard">' +
-        '<div class="ptg-ocard__media">' + (href ? '<a class="ptg-ocard__link" href="' + esc(href) + '" aria-label="View the product page for ' + esc(o.name) + '"></a>' : '') + '<span class="ptg-chip">' + (i + 1) + '. ' + esc(o.name.toUpperCase()) + '</span>' +
+        '<div class="ptg-ocard__media">' + (href ? '<a class="ptg-ocard__link" href="' + esc(href) + '" ><span class="ptg-ocard__sr">View the product page for ' + esc(o.name) + '</span></a>' : '') + '<span class="ptg-chip">' + (i + 1) + '. ' + esc(o.name.toUpperCase()) + '</span>' +
         (fileImages[o.id]
           ? '<img class="ptg-mock ptg-mock--photo" src="' + esc(fileImages[o.id]) + '" width="360" height="380" style="aspect-ratio:360/380" loading="lazy" decoding="async" alt="' + esc(o.name) + ' example">'
           : '<canvas class="ptg-mock" width="360" height="380" data-ptg-mockup="' + spec + '" role="img" aria-label="' + esc(o.name) + ' design preview"></canvas>') +

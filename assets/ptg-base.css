@@ -178,7 +178,8 @@ html { scroll-padding-top: 90px; }
 .ptg-ocard__body { padding: 18px; display: flex; flex-direction: column; gap: 16px; flex: 1; justify-content: space-between; }
 .ptg-ocard__media { position: relative; }
 .ptg-ocard__link { position: absolute; inset: 0; z-index: 2; border-radius: inherit; }
-.ptg-ocard__prod { display: block; text-align: center; font-size: 13px; font-weight: 700; color: var(--ptg-orange); text-decoration: underline; text-underline-offset: 3px; }
+.ptg-ocard__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ptg-ocard__prod { display: block; padding: 10px 0 2px; text-align: center; font-size: 13px; font-weight: 700; color: var(--ptg-orange); text-decoration: underline; text-underline-offset: 3px; }
 .ptg-ocard__prod:hover { color: var(--ptg-dark); }
 .ptg-ocard__body p { margin: 0; color: #555; font-size: 15px; line-height: 1.65; }
 
