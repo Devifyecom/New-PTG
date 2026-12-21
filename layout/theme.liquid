@@ -401,5 +401,10 @@
     {%- if settings.cart_type == 'drawer' -%}
       <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>
     {%- endif -%}
+
+    {%- if template.name == 'product' and product.metafields.customix.campaign != blank -%}
+      <script src="{{ 'ptg-cutout.js' | asset_url }}" defer="defer"></script>
+      <script src="{{ 'ptg-customix-cutout.js' | asset_url }}" defer="defer"></script>
+    {%- endif -%}
   </body>
 </html>
