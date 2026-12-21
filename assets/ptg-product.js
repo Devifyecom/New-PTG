@@ -21,9 +21,9 @@
   function buildProducts() {
     const out = {};
     const cat = (PTG.catalog && PTG.catalog.products) || {};
-    ['tee', 'blanket', 'hoodie', 'towel'].forEach((k) => { if (cat[k]) out[k] = cat[k]; });
+    ['tee', 'blanket', 'hoodie', 'towel', 'frame'].forEach((k) => { if (cat[k]) out[k] = cat[k]; });
     if (!Object.keys(out).some((k) => out[k].handle === PAGE.handle)) {
-      const k = ['tee', 'hoodie', 'blanket', 'towel'].find((x) => !out[x]) || 'tee';
+      const k = ['tee', 'hoodie', 'blanket', 'towel', 'frame'].find((x) => !out[x]) || 'tee';
       out[k] = { id: PAGE.id, handle: PAGE.handle, title: PAGE.title, options: PAGE.options, images: PAGE.images || [], variants: PAGE.variants };
     }
     return out;
@@ -115,7 +115,7 @@
     $('[data-pdp-sizestep]').hidden = sizes.length < 1;
     $('[data-pdp-sizes]').innerHTML = sizes.map((z) => {
       const avail = match(p, S.color, z).some((v) => v.available), on = z === S.size;
-      return '<button type="button" role="radio" aria-checked="' + on + '" class="ptg-pdp__size' + (on ? ' is-on' : '') + '" data-size="' + esc(z) + '"' + (avail ? '' : ' disabled title="Sold out"') + '>' + esc(z) + '</button>';
+      return '<button type="button" role="radio" aria-checked="' + on + '" class="ptg-pdp__size' + (on ? ' is-on' : '') + '" data-size="' + esc(z) + '"' + (avail ? '' : ' disabled title="Sold out"') + '>' + esc(String(z).replace(/\s*\((horizontal|vertical)\)/i, '')) + '</button>';
     }).join('');
   }
   function renderSlots() {

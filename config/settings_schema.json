@@ -1480,6 +1480,11 @@
         "label": "Oversized Resort Beach Towel"
       },
       {
+        "type": "product",
+        "id": "ptg_product_frame",
+        "label": "Framed Wall Art (product page only)"
+      },
+      {
         "type": "header",
         "content": "Bundle discounts (percent)"
       },

@@ -44,7 +44,7 @@
 
   /* ---------- colours ---------- */
   const COLOR_MAP = [
-    [/dark heather/, '#45454a'], [/heather|ash/, '#aeaeb2'], [/royal/, '#2b4fa3'],
+    [/espresso/, '#3b2a22'], [/dark heather/, '#45454a'], [/heather|ash/, '#aeaeb2'], [/royal/, '#2b4fa3'],
     [/black|charcoal/, '#1c1b1a'], [/white|ivory/, '#f5f3ee'], [/navy|midnight/, '#1f2a5c'], [/forest|green|olive|sage/, '#1f4d34'],
     [/beige|cream|sand|natural|oat|stone|tan/, '#e6dccb'], [/pink|rose|blush/, '#dba9b2'], [/grey|gray|slate/, '#8e8e8e'],
     [/red|burgundy|maroon/, '#8a2430'], [/blue|sky|denim/, '#4a6fa5'], [/brown|chocolate|coffee/, '#5b4032'], [/yellow|mustard/, '#d9b13a'], [/orange|rust/, '#c4622d'], [/purple|lilac|lavender/, '#7b62a6'],

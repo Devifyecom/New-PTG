@@ -12,8 +12,13 @@
     hoodie: { aspect: 0.8, prodWidthPx: 3600, label: 'Hoodie' },
     blanket: { aspect: 0.75, prodWidthPx: 3600, label: 'Blanket' },
     towel: { aspect: 0.6, prodWidthPx: 3000, label: 'Beach Towel' },
+    frame: { aspect: 1.25, prodWidthPx: 3600, label: 'Framed Wall Art' },
   };
   function aspectFor(kind, sizeLabel) {
+    if (kind === 'frame') { // e.g. 24″ x 18″ (Horizontal): width / height, flipped when the label says Vertical
+      const m = String(sizeLabel || '').match(/(\d+(?:\.\d+)?)\D{1,6}?(\d+(?:\.\d+)?)/);
+      if (m) { const w = +m[1], h = +m[2]; const r = Math.max(w, h) / Math.min(w, h); return /vertical|portrait/i.test(sizeLabel) ? 1 / r : (w >= h ? r : 1 / r); }
+    }
     if (kind === 'blanket') {
       const m = String(sizeLabel || '').match(/(\d{2,3})\s*[x×]\s*(\d{2,3})/i);
       if (m) { const w = +m[1], h = +m[2]; return Math.min(w, h) / Math.max(w, h); }
@@ -254,6 +259,19 @@
       ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.setLineDash([3, 6]); ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(x - 6, y + 14); ctx.lineTo(x + w + 6, y + 14); ctx.moveTo(x - 6, y + h - 8); ctx.lineTo(x + w + 6, y + h - 8); ctx.stroke(); ctx.setLineDash([]);
       return { x, y: y + 20, w, h: h - 36, r: 4 };
+    },
+    frame(ctx, hex, aspect) {
+      aspect = aspect || 1.25;
+      let w = 600, h = w / aspect; if (h > 560) { h = 560; w = h * aspect; }
+      const bw = 26, mat = 22, ow = w + 2 * (bw + mat), oh = h + 2 * (bw + mat);
+      const ox = (BASE_W - ow) / 2, oy = (BASE_H - oh) / 2 - 10;
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.34)'; ctx.shadowBlur = 34; ctx.shadowOffsetY = 22;
+      ctx.fillStyle = hex; rr(ctx, ox, oy, ow, oh, 4); ctx.fill(); ctx.restore();
+      ctx.strokeStyle = shade(hex, -40); ctx.lineWidth = 2; rr(ctx, ox, oy, ow, oh, 4); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 2; rr(ctx, ox + 5, oy + 5, ow - 10, oh - 10, 2); ctx.stroke();
+      ctx.fillStyle = '#f6f3ee'; ctx.fillRect(ox + bw, oy + bw, ow - 2 * bw, oh - 2 * bw);
+      ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(ox + bw, oy + bw, ow - 2 * bw, 4);
+      return { x: ox + bw + mat, y: oy + bw + mat, w, h, r: 2 };
     },
   };
 
