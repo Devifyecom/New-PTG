@@ -53,7 +53,7 @@
         _gift_no: (i + 1) + '/' + n,
         _bundle: n + '-gifts-' + pct + 'pct',
       });
-      items.push({ id: g.variantId, quantity: 1, properties });
+      items.push({ id: g.variant.id, quantity: 1, properties });
     }
     say(progress, 'Adding to your bag…');
     const res = await fetch(PTG.catalog.routes.cartAdd + '.js', {
@@ -67,6 +67,8 @@
     const drawer = document.querySelector('cart-drawer');
     if (drawer && data.sections) {
       drawer.renderContents(data);
+      // the drawer is server-rendered empty on first load; clear the flag or its items stay hidden
+      drawer.classList.remove('is-empty');
     } else {
       window.location.href = PTG.catalog.routes.cart;
     }

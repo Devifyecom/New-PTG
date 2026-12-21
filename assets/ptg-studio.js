@@ -306,11 +306,11 @@
     if (!list.length) return showUploadError('Please drop an image file.');
     const g = cur();
     // first file goes to the selected slot; extra files fill the next empty slots
-    let slot = S.slot;
-    list.slice(0, 5).forEach((f, n) => {
-      if (n > 0) { slot = g.photos.findIndex((p, i) => !p.img && i !== S.slot); if (slot < 0) return; }
-      setPhoto(g, slot, f);
-    });
+    // choose every target slot up front: setPhoto loads asynchronously, so "empty" can't be re-checked per file
+    const used = new Set([S.slot]);
+    const targets = [S.slot];
+    g.photos.forEach((p, i) => { if (!p.img && !used.has(i)) { used.add(i); targets.push(i); } });
+    list.slice(0, targets.length).forEach((f, n) => setPhoto(g, targets[n], f));
   }
   fileInput.addEventListener('change', () => { takeFiles(fileInput.files); fileInput.value = ''; });
   const dz = $('[data-ptg-dropzone]');
@@ -327,7 +327,7 @@
   root.addEventListener('click', (e) => {
     const t = e.target.closest('button'); if (!t) return;
     const g = cur();
-    if (t.dataset.tab) { S.tab = t.dataset.tab; $$('[data-ptg-tab]').forEach((b) => { const on = b === t; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on); }); canvas.classList.toggle('is-static', S.tab === 'box'); draw(); }
+    if (t.dataset.ptgTab) { S.tab = t.dataset.ptgTab; $$('[data-ptg-tab]').forEach((b) => { const on = b === t; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on); }); canvas.classList.toggle('is-static', S.tab === 'box'); draw(); }
     else if (t.dataset.moment) applyOccasion(t.dataset.moment);
     else if (t.dataset.slot != null) { S.slot = +t.dataset.slot; renderSlots(); renderEditor(); if (!g.photos[S.slot].img) fileInput.click(); }
     else if (t.hasAttribute('data-ptg-upload')) fileInput.click();
