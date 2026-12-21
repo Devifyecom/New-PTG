@@ -66,7 +66,7 @@
     let bgCount = 0; for (let p = 0; p < isBg.length; p++) bgCount += isBg[p];
     const frac = bgCount / (w * h);
     if (frac < 0.06) throw new Error('We could not find a background to remove in that photo.');
-    if (frac > 0.93) throw new Error('The photo looks too close to its background colour to cut out.');
+    if (frac > 0.85) throw new Error('The photo looks too close to its background colour to cut out.');
 
     // drop tiny foreground specks (dust, noise) so the cut-out is clean: foreground islands < 0.15% of the photo
     const minIsland = Math.max(30, Math.round(w * h * 0.0015)), seen = new Uint8Array(w * h);
