@@ -103,7 +103,75 @@
     },
     "moments": {
       "type": "ptg-occasions",
-      "settings": {}
+      "settings": {},
+      "blocks": {
+        "occ-newborn": {
+          "type": "occasion_image",
+          "settings": {
+            "occasion": "newborn",
+            "image": "shopify://shop_images/71d57e6a-4d06-45b7-a8f2-d5feb2ed8d6d.webp"
+          }
+        },
+        "occ-best-friend": {
+          "type": "occasion_image",
+          "settings": {
+            "occasion": "best-friend",
+            "image": "shopify://shop_images/PDP-17.jpg"
+          }
+        },
+        "occ-anniversary": {
+          "type": "occasion_image",
+          "settings": {
+            "occasion": "anniversary",
+            "image": "shopify://shop_images/f8fc5d45-e48d-4abd-83a4-52ca78f365f5.webp"
+          }
+        },
+        "occ-kids-birthday": {
+          "type": "occasion_image",
+          "settings": {
+            "occasion": "kids-birthday",
+            "image": "shopify://shop_images/Gemini_Generated_Image_49cef69c00c650a0.jpg"
+          }
+        },
+        "occ-wedding": {
+          "type": "occasion_image",
+          "settings": {
+            "occasion": "wedding",
+            "image": "shopify://shop_images/a8b46e8b-cf3d-46b7-ac0b-2629a1166cdc.webp"
+          }
+        },
+        "occ-maternity": {
+          "type": "occasion_image",
+          "settings": {
+            "occasion": "maternity",
+            "image": "shopify://shop_images/19465e9c-7574-4a9d-be2a-8653039061c1.webp"
+          }
+        },
+        "occ-grandparents": {
+          "type": "occasion_image",
+          "settings": {
+            "occasion": "grandparents",
+            "image": "shopify://shop_images/465c8312-6d45-4194-baab-29b7ff31eff9.webp"
+          }
+        },
+        "occ-pets": {
+          "type": "occasion_image",
+          "settings": {
+            "occasion": "pets",
+            "image": "shopify://shop_images/PDP-31.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "occ-newborn",
+        "occ-best-friend",
+        "occ-anniversary",
+        "occ-kids-birthday",
+        "occ-wedding",
+        "occ-maternity",
+        "occ-grandparents",
+        "occ-pets"
+      ]
     },
     "bundles": {
       "type": "ptg-bundles",

@@ -102,12 +102,16 @@
   function buildOccasionCards() {
     const host = $('[data-ptg-occasion-cards]');
     if (!host) return;
+    let fileImages = {};
+    try { fileImages = JSON.parse(host.dataset.ptgOccasionImages || '{}'); } catch (e) { /* ignore bad JSON */ }
     host.innerHTML = PTG.OCCASIONS.map((o, i) => {
       const spec = JSON.stringify({ kind: o.card, occasion: o.id, color: o.cardColor }).replace(/"/g, '&quot;');
       const pick = JSON.stringify({ occasion: o.id }).replace(/"/g, '&quot;');
       return '<article class="ptg-ocard">' +
         '<div class="ptg-ocard__media"><span class="ptg-chip">' + (i + 1) + '. ' + esc(o.name.toUpperCase()) + '</span>' +
-        '<canvas class="ptg-mock" width="360" height="380" data-ptg-mockup="' + spec + '" role="img" aria-label="' + esc(o.name) + ' design preview"></canvas>' +
+        (fileImages[o.id]
+          ? '<img class="ptg-mock ptg-mock--photo" src="' + esc(fileImages[o.id]) + '" width="360" height="380" style="aspect-ratio:360/380" loading="lazy" decoding="async" alt="' + esc(o.name) + ' example">'
+          : '<canvas class="ptg-mock" width="360" height="380" data-ptg-mockup="' + spec + '" role="img" aria-label="' + esc(o.name) + ' design preview"></canvas>') +
         '<div class="ptg-ocard__title"><strong>' + esc(o.cardTitle || o.name) + '</strong><span>“' + esc(o.headline) + '”</span></div></div>' +
         '<div class="ptg-ocard__body"><p>' + esc(o.text) + '</p>' +
         '<button type="button" class="ptg-btn ptg-btn--soft ptg-btn--block" data-ptg-pick="' + pick + '">Customize This Moment →</button></div></article>';
