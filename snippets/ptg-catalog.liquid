@@ -19,6 +19,7 @@
     "storage": {
       "endpoint": {{ settings.ptg_upload_endpoint | json }},
       "maxFileMB": {{ settings.ptg_max_file_mb | default: 15 }},
+      "removeBgEndpoint": {{ settings.ptg_removebg_endpoint | default: '' | json }},
       "testMode": {{ settings.ptg_test_mode | default: false }}
     },
     "products": {
@@ -46,7 +47,8 @@
                   "price": {{ v.price }},
                   "compare": {{ v.compare_at_price | default: 0 }},
                   "available": {{ v.available }},
-                  "options": {{ v.options | json }}
+                  "options": {{ v.options | json }},
+                  "image": {{ v.featured_image | image_url: width: 900 | json }}
                 }{% unless forloop.last %},{% endunless %}
               {%- endfor -%}
             ]

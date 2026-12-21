@@ -1538,6 +1538,12 @@
         "info": "POST multipart (file, kind, design_id) returning JSON {\"url\": \"https://...\"}. See docs/PTG-SETUP.md."
       },
       {
+        "type": "url",
+        "id": "ptg_removebg_endpoint",
+        "label": "Background remover endpoint URL",
+        "info": "POST multipart (file) returning a transparent PNG. Leave empty to hide the Remove Background button. See docs/PTG-SETUP.md."
+      },
+      {
         "type": "range",
         "id": "ptg_max_file_mb",
         "label": "Max photo size",

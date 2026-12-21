@@ -20,12 +20,14 @@
           <button type="button" role="tab" class="is-active" aria-selected="true" data-ptg-tab="full">Full Product View</button>
           <button type="button" role="tab" aria-selected="false" data-ptg-tab="close">Close-Up Print</button>
           <button type="button" role="tab" aria-selected="false" data-ptg-tab="box">Luxury Gift Box</button>
+          <button type="button" role="tab" aria-selected="false" data-ptg-tab="photos">Real Product Photos</button>
         </div>
         <div class="ptg-gifttabs" data-ptg-gifttabs hidden></div>
         <span class="ptg-tag" data-ptg-product-tag></span>
         <div class="ptg-stage">
           <canvas id="ptg-canvas" width="900" height="1000" data-ptg-canvas aria-label="Live preview of your personalised gift"></canvas>
-          <p class="ptg-stage__hint">Tip: drag a photo on the preview to reposition it.</p>
+          <div class="ptg-gallery" data-ptg-gallery hidden></div>
+          <p class="ptg-stage__hint" data-ptg-hint>Tip: drag a photo on the preview to reposition it.</p>
         </div>
         <div class="ptg-fabric">
           <div><small>CHOOSE FABRIC COLOR</small><strong data-ptg-color-name>—</strong></div>
@@ -55,6 +57,8 @@
               <span class="ptg-editor__status" data-ptg-editor-status></span>
               <div class="ptg-editor__btns">
                 <button type="button" class="ptg-btn ptg-btn--dark" data-ptg-upload>Upload Photo</button>
+                <button type="button" class="ptg-btn ptg-btn--soft" data-ptg-removebg hidden>Remove Background</button>
+                <button type="button" class="ptg-btn ptg-btn--soft" data-ptg-restore hidden>Restore Original</button>
                 <button type="button" class="ptg-btn ptg-btn--soft" data-ptg-remove hidden>Remove</button>
               </div>
             </div>

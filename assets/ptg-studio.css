@@ -102,3 +102,12 @@
   .ptg-sw--fabric { width: 40px; height: 40px; }
   .ptg-total .ptg-btn--lg { font-size: 15px; padding-inline: 14px; }
 }
+
+/* real product photo gallery (stage tab) */
+.ptg-gallery { display: grid; gap: 10px; }
+.ptg-gallery__main { width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; background: #fff; border-radius: 18px; display: block; }
+.ptg-gallery__thumbs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.ptg-gallery__thumbs button { flex: 0 0 64px; height: 64px; padding: 0; border: 2px solid transparent; border-radius: 12px; background: #fff; overflow: hidden; cursor: pointer; }
+.ptg-gallery__thumbs button.is-active { border-color: var(--ptg-orange, #eb5a08); }
+.ptg-gallery__thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ptg-stage canvas[hidden], .ptg-gallery[hidden] { display: none; }

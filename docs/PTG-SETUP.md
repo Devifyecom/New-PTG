@@ -23,6 +23,15 @@ Free express shipping: configure a free-shipping rate above the threshold in Shi
 ## 4. Fonts
 Playfair Display, Plus Jakarta Sans, Cinzel and Cinzel Decorative load from Google Fonts in `sections/ptg-header.liquid`.
 
+## 5. Real product photos and background remover (studio)
+- **Real Product Photos tab:** shows the first 8 Shopify photos of the selected keepsake (the selected colour's variant photo first). Nothing to configure; add or reorder photos on the product in Shopify.
+- **Remove Background button:** hidden until you set *Background remover endpoint URL* (Theme settings → PrintToGift studio). Source for the endpoint is `supabase/functions/ptg-removebg/index.ts`, a proxy to remove.bg:
+
+      supabase functions deploy ptg-removebg --no-verify-jwt
+      supabase secrets set REMOVE_BG_API_KEY=... PTG_ALLOWED_ORIGINS=https://printtogift.com,https://<store>.myshopify.com
+
+  Then paste `https://<project>.supabase.co/functions/v1/ptg-removebg` into the theme setting. Every use spends remove.bg credits and sends the customer's photo to remove.bg, so mention it in your privacy policy. Customers can restore the original photo after removing the background. The function limits files to 10 MB and checks image type; it has no rate limiting, so watch credit use.
+
 ## Known limits
 - Mockups are drawn vector shapes, not photography; upload product photos if you want realistic ones.
 - Reviews are demonstration content.

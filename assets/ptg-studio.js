@@ -151,6 +151,10 @@
     $('[data-ptg-editor-status]').textContent = STATUS_TEXT[p.status] || '';
     $('[data-ptg-upload]').textContent = p.img ? 'Replace Photo' : 'Upload Photo';
     $('[data-ptg-remove]').hidden = !p.img;
+    const rb = $('[data-ptg-removebg]');
+    rb.hidden = !removeBgUrl() || !p.img || !!p.originalFile;
+    rb.disabled = !!S.rbBusy; rb.textContent = S.rbBusy ? 'Removing background…' : 'Remove Background';
+    $('[data-ptg-restore]').hidden = !p.originalFile;
     ['zoom', 'x', 'y'].forEach((k) => {
       const inp = $('[data-ptg-adjust="' + k + '"]');
       inp.value = p[k]; inp.disabled = !p.img;
@@ -216,14 +220,79 @@
     PTG.emit('ptg:state', { kind: cur().kind, unitPrice: cur().price, bundle: S.bundle });
   }
 
-  function renderAll() { renderMoments(); renderSlots(); renderEditor(); renderText(); renderOptions(); renderBundles(); renderTotals(); draw(); save(); }
+  function renderAll() { renderMoments(); renderSlots(); renderEditor(); renderText(); renderOptions(); renderBundles(); renderTotals(); renderGallery(); draw(); save(); }
+
+  /* ---------------- real product photo gallery ---------------- */
+  function galleryImages(g) {
+    const prod = CAT.products[g.kind]; if (!prod) return [];
+    const imgs = (prod.images || []).slice();
+    const vi = g.variant && g.variant.image;
+    if (vi) { const i = imgs.indexOf(vi); if (i > 0) imgs.splice(i, 1); if (i !== 0) imgs.unshift(vi); }
+    return imgs;
+  }
+  function renderGallery() {
+    const wrap = $('[data-ptg-gallery]'), on = S.tab === 'photos';
+    wrap.hidden = !on; canvas.hidden = on; $('[data-ptg-hint]').hidden = on;
+    if (!on) return;
+    const g = cur(), imgs = galleryImages(g);
+    const key = g.kind + ':' + (g.variant ? g.variant.id : '');
+    if (S.galKey !== key) { S.galKey = key; S.gal = 0; }
+    S.gal = Math.max(0, Math.min(S.gal || 0, imgs.length - 1));
+    if (!imgs.length) { wrap.innerHTML = '<p class="ptg-notice">This product has no photos yet. Add product photos in Shopify and they will appear here.</p>'; return; }
+    const alt = (CAT.products[g.kind].title || 'Product') + ' photo';
+    wrap.innerHTML = '<img class="ptg-gallery__main" src="' + imgs[S.gal] + '" alt="' + alt + ' ' + (S.gal + 1) + '" width="900" height="900">' +
+      '<div class="ptg-gallery__thumbs" role="group" aria-label="Product photos">' + imgs.map((u, i) =>
+        '<button type="button" data-gal="' + i + '" class="' + (i === S.gal ? 'is-active' : '') + '" aria-label="Show photo ' + (i + 1) + '" aria-pressed="' + (i === S.gal) + '"><img src="' + u.replace('width=900', 'width=160') + '" alt="" width="80" height="80" loading="lazy"></button>').join('') + '</div>';
+  }
+
+  /* ---------------- background remover (needs the remove.bg edge function, see docs) ---------------- */
+  const removeBgUrl = () => (CAT.storage && CAT.storage.removeBgEndpoint) || '';
+  async function removeBackground() {
+    const g = cur(), p = g.photos[S.slot];
+    if (!p.img || S.rbBusy || !removeBgUrl()) return;
+    S.rbBusy = true; showUploadError(''); renderEditor();
+    const slot = S.slot;
+    try {
+      let blob = p.file;
+      if (!blob && p.remoteUrl) {
+        const r = await fetch(p.remoteUrl); if (!r.ok) throw new Error('Could not load that photo. Please upload it again.');
+        blob = await r.blob();
+      }
+      if (!blob) throw new Error('Please upload the photo again, then remove its background.');
+      const fd = new FormData(); fd.append('file', blob, p.name || 'photo.png');
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 90000);
+      let res;
+      try { res = await fetch(removeBgUrl(), { method: 'POST', body: fd, signal: ctrl.signal }); } finally { clearTimeout(timer); }
+      if (!res.ok) {
+        let msg = 'Background removal failed (' + res.status + ').';
+        try { const j = await res.clone().json(); if (j && j.error) msg = j.error; } catch (e) { /* not JSON */ }
+        throw new Error(msg);
+      }
+      const out = await res.blob();
+      if (!/^image\/png/.test(out.type)) throw new Error('The background remover returned an unexpected file.');
+      const keep = { zoom: p.zoom, x: p.x, y: p.y }, orig = p.originalFile || p.file || blob;
+      const base = (p.name || 'photo').replace(/\.[a-z0-9]+$/i, '');
+      const cut = new File([out], base + '-nobg.png', { type: 'image/png' });
+      await setPhoto(g, slot, cut);
+      // setPhoto refuses files that fail validation; only mark the photo as cut out if it was really replaced
+      if (g.photos[slot].file === cut) Object.assign(g.photos[slot], keep, { originalFile: orig });
+    } catch (e) {
+      showUploadError(e.name === 'AbortError' ? 'Background removal timed out. Please try again.' : e.message);
+    } finally { S.rbBusy = false; renderAll(); }
+  }
+  async function restoreOriginal() {
+    const g = cur(), slot = S.slot, p = g.photos[slot]; if (!p.originalFile) return;
+    const keep = { zoom: p.zoom, x: p.x, y: p.y }, orig = p.originalFile;
+    await setPhoto(g, slot, orig);
+    Object.assign(g.photos[slot], keep, { originalFile: null }); renderAll();
+  }
 
   /* ---------------- preview ---------------- */
   const canvas = $('[data-ptg-canvas]');
   canvas.width = 1200; canvas.height = 1350;
   let lastArt = null, raf = 0;
   function draw() {
-    if (raf) return;
+    if (S.tab === 'photos' || raf) return;
     raf = requestAnimationFrame(() => {
       raf = 0;
       try {
@@ -327,9 +396,12 @@
   root.addEventListener('click', (e) => {
     const t = e.target.closest('button'); if (!t) return;
     const g = cur();
-    if (t.dataset.ptgTab) { S.tab = t.dataset.ptgTab; $$('[data-ptg-tab]').forEach((b) => { const on = b === t; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on); }); canvas.classList.toggle('is-static', S.tab === 'box'); draw(); }
+    if (t.dataset.ptgTab) { S.tab = t.dataset.ptgTab; $$('[data-ptg-tab]').forEach((b) => { const on = b === t; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on); }); canvas.classList.toggle('is-static', S.tab === 'box'); renderGallery(); draw(); }
+    else if (t.dataset.gal != null) { S.gal = +t.dataset.gal; renderGallery(); }
     else if (t.dataset.moment) applyOccasion(t.dataset.moment);
     else if (t.dataset.slot != null) { S.slot = +t.dataset.slot; renderSlots(); renderEditor(); if (!g.photos[S.slot].img) fileInput.click(); }
+    else if (t.hasAttribute('data-ptg-removebg')) removeBackground();
+    else if (t.hasAttribute('data-ptg-restore')) restoreOriginal();
     else if (t.hasAttribute('data-ptg-upload')) fileInput.click();
     else if (t.hasAttribute('data-ptg-remove')) removePhoto(g, S.slot);
     else if (t.hasAttribute('data-ptg-reset')) { const p = g.photos[S.slot]; p.zoom = 100; p.x = 0; p.y = 0; renderEditor(); draw(); save(); }
