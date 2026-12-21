@@ -176,6 +176,10 @@ html { scroll-padding-top: 90px; }
 .ptg-ocard__title { background: #38383a; color: #fff; border-radius: 18px; text-align: center; padding: 12px 10px; }
 .ptg-ocard__title strong { display: block; font: 700 19px/1.15 var(--ptg-serif); } .ptg-ocard__title span { display: block; font-size: 12px; font-weight: 700; color: var(--ptg-yellow); margin-top: 4px; letter-spacing: .02em; }
 .ptg-ocard__body { padding: 18px; display: flex; flex-direction: column; gap: 16px; flex: 1; justify-content: space-between; }
+.ptg-ocard__media { position: relative; }
+.ptg-ocard__link { position: absolute; inset: 0; z-index: 2; border-radius: inherit; }
+.ptg-ocard__prod { display: block; text-align: center; font-size: 13px; font-weight: 700; color: var(--ptg-orange); text-decoration: underline; text-underline-offset: 3px; }
+.ptg-ocard__prod:hover { color: var(--ptg-dark); }
 .ptg-ocard__body p { margin: 0; color: #555; font-size: 15px; line-height: 1.65; }
 
 /* bundles */

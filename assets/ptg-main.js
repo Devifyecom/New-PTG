@@ -107,14 +107,17 @@
     host.innerHTML = PTG.OCCASIONS.map((o, i) => {
       const spec = JSON.stringify({ kind: o.card, occasion: o.id, color: o.cardColor }).replace(/"/g, '&quot;');
       const pick = JSON.stringify({ occasion: o.id }).replace(/"/g, '&quot;');
+      const prod = PTG.catalog && PTG.catalog.products && PTG.catalog.products[o.card];
+      const href = prod && prod.url ? prod.url + '?moment=' + encodeURIComponent(o.id) : '';
       return '<article class="ptg-ocard">' +
-        '<div class="ptg-ocard__media"><span class="ptg-chip">' + (i + 1) + '. ' + esc(o.name.toUpperCase()) + '</span>' +
+        '<div class="ptg-ocard__media">' + (href ? '<a class="ptg-ocard__link" href="' + esc(href) + '" aria-label="View the ' + esc(prod.title) + ' page for ' + esc(o.name) + '"></a>' : '') + '<span class="ptg-chip">' + (i + 1) + '. ' + esc(o.name.toUpperCase()) + '</span>' +
         (fileImages[o.id]
           ? '<img class="ptg-mock ptg-mock--photo" src="' + esc(fileImages[o.id]) + '" width="360" height="380" style="aspect-ratio:360/380" loading="lazy" decoding="async" alt="' + esc(o.name) + ' example">'
           : '<canvas class="ptg-mock" width="360" height="380" data-ptg-mockup="' + spec + '" role="img" aria-label="' + esc(o.name) + ' design preview"></canvas>') +
         '<div class="ptg-ocard__title"><strong>' + esc(o.cardTitle || o.name) + '</strong><span>“' + esc(o.headline) + '”</span></div></div>' +
         '<div class="ptg-ocard__body"><p>' + esc(o.text) + '</p>' +
-        '<button type="button" class="ptg-btn ptg-btn--soft ptg-btn--block" data-ptg-pick="' + pick + '">Customize This Moment →</button></div></article>';
+        '<button type="button" class="ptg-btn ptg-btn--soft ptg-btn--block" data-ptg-pick="' + pick + '">Customize This Moment →</button>' +
+        (href ? '<a class="ptg-ocard__prod" href="' + esc(href) + '">View ' + esc(prod.title) + ' page ↗</a>' : '') + '</div></article>';
     }).join('');
   }
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

@@ -46,10 +46,11 @@
 
   /* ---------- state ---------- */
   const emptyPhoto = () => ({ img: null, file: null, objectUrl: null, remoteUrl: null, originalFile: null, name: '', zoom: 100, x: 0, y: 0, busy: false });
-  const startOcc = PTG.occasion('best-friend');
+  const momentParam = new URLSearchParams(location.search).get('moment'); // set by the homepage Moments cards
+  const startOcc = PTG.occasion(PTG.OCCASIONS.some((o) => o.id === momentParam) ? momentParam : 'best-friend');
   const S = {
     kind: kindOfPage, color: null, size: null, occasion: startOcc.id,
-    headline: $('[data-pdp-top]').value || startOcc.headline, subtitle: $('[data-pdp-bottom]').value || startOcc.subtitle, glow: startOcc.glow,
+    headline: (!momentParam && $('[data-pdp-top]').value) || startOcc.headline, subtitle: (!momentParam && $('[data-pdp-bottom]').value) || startOcc.subtitle, glow: startOcc.glow,
     tab: 'full', slot: 0, bundle: 1, busy: false, id: PTG.uid(), gal: 0,
     photos: [0, 1, 2, 3, 4, 5].map(emptyPhoto),
   };
