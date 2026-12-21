@@ -190,9 +190,16 @@
     if (S.tab === 'photos' || raf || !PTG.render) return;
     raf = requestAnimationFrame(() => {
       raf = 0;
-      try { const r = PTG.render.preview(canvas, gift().toDesign(), S.tab); lastArt = r.artRect ? { rect: r.artRect, aspect: r.aspect } : null; }
+      try { const r = PTG.render.preview(canvas, gift().toDesign(), S.tab); lastArt = r.artRect ? { rect: r.artRect, aspect: r.aspect } : null; drawMini(); }
       catch (e) { console.error('PTG preview failed', e); }
     });
+  }
+  const mini = $('[data-pdp-mini]'), miniCv = $('[data-pdp-minicanvas]');
+  function drawMini() {
+    if (!mini || mini.hidden) return;
+    const c = miniCv.getContext('2d'); c.clearRect(0, 0, miniCv.width, miniCv.height);
+    const k = Math.min(miniCv.width / canvas.width, miniCv.height / canvas.height);
+    c.drawImage(canvas, (miniCv.width - canvas.width * k) / 2, (miniCv.height - canvas.height * k) / 2, canvas.width * k, canvas.height * k);
   }
   const toBase = (e) => { const b = canvas.getBoundingClientRect(); return { x: ((e.clientX - b.left) / b.width) * PTG.render.BASE_W, y: ((e.clientY - b.top) / b.height) * PTG.render.BASE_H }; };
   function hitSlot(pt) {
@@ -345,7 +352,13 @@
 
   // sticky mobile bar once the main button scrolls out of view
   const sticky = $('[data-pdp-sticky]');
-  if ('IntersectionObserver' in window) new IntersectionObserver((en) => { sticky.hidden = en[0].isIntersecting || en[0].boundingClientRect.top > 0; }, { threshold: 0 }).observe($('[data-pdp-add]'));
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((en) => { sticky.hidden = en[0].isIntersecting; }, { threshold: 0 }).observe($('[data-pdp-add]'));
+    // phones: a small floating preview while the main one is off screen, so edits stay visible
+    new IntersectionObserver((en) => { mini.hidden = en[0].isIntersecting || S.tab === 'photos'; drawMini(); }, { threshold: 0.05 }).observe($('.ptg-pdp__stage'));
+  }
+  mini.addEventListener('click', () => $('.ptg-pdp__media').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  if (window.matchMedia && matchMedia('(hover: none)').matches) drop.textContent = 'Tap here to choose photos (JPG, PNG, WEBP)';
 
   // the catalog/renderer scripts can load after this one: wait for them
   (function start() { if (PTG.render && PTG.uploader && PTG.cart && PTG.catalog && PTG.occasion) { PTG.render.fontsReady().then(draw); renderAll(); } else setTimeout(start, 50); })();
