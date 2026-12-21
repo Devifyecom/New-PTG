@@ -23,6 +23,21 @@
       "removeBgAuto": {% if settings.ptg_removebg_auto == false %}false{% else %}true{% endif %},
       "testMode": {{ settings.ptg_test_mode | default: false }}
     },
+    "assets": {
+      "mockups": {
+        "tee": {{ 'ptg-mock-tee.jpg' | asset_url | json }},
+        "hoodie": {{ 'ptg-mock-hoodie.jpg' | asset_url | json }},
+        "blanket": {{ 'ptg-mock-blanket.jpg' | asset_url | json }},
+        "frame": {{ 'ptg-mock-frame.jpg' | asset_url | json }}
+      },
+      "faces": [
+        {{ 'ptg-face-1.webp' | asset_url | json }},
+        {{ 'ptg-face-2.webp' | asset_url | json }},
+        {{ 'ptg-face-3.webp' | asset_url | json }},
+        {{ 'ptg-face-4.webp' | asset_url | json }},
+        {{ 'ptg-face-5.webp' | asset_url | json }}
+      ]
+    },
     "products": {
       {%- assign ptg_sep = '' -%}
       {%- for key in ptg_keys -%}

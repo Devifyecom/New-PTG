@@ -31,7 +31,7 @@
 .ptg-pdp__tabs button.is-on { background: var(--ptg-dark); color: #fff; }
 .ptg-pdp__chip { display: inline-block; margin: 14px 0 12px; background: #fff; border: 1px solid var(--ptg-border); border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 600; }
 .ptg-pdp__stage { position: relative; background: #ecebe8; border-radius: 22px; padding: 12px 12px 34px; overflow: hidden; }
-.ptg-pdp__stage canvas { display: block; width: auto; max-width: 100%; height: auto; max-height: calc(100vh - 360px); min-height: 280px; aspect-ratio: 8 / 9; margin-inline: auto; border-radius: 14px; touch-action: pan-y; }
+.ptg-pdp__stage canvas { display: block; width: auto; max-width: 100%; height: auto; max-height: calc(100vh - 300px); min-height: 340px; aspect-ratio: 8 / 9; margin-inline: auto; border-radius: 14px; touch-action: pan-y; }
 .ptg-pdp__stage canvas.is-drag { cursor: grabbing; touch-action: none; }
 .ptg-pdp__stage canvas[hidden] { display: none; }
 .ptg-pdp__hint { position: absolute; left: 0; right: 0; bottom: 10px; margin: 0; text-align: center; font-size: 11px; color: var(--ptg-muted); }
@@ -71,6 +71,9 @@
 .ptg-pdp__slot.is-on { border-color: var(--ptg-orange); }
 .ptg-pdp__slot img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .ptg-pdp__plus { font-size: 26px; line-height: 1; color: #a8a29a; }
+.ptg-pdp__slot:not(.has-photo) { background: #fff; }
+.ptg-pdp__face { position: absolute; inset: 0; opacity: .92; object-fit: cover !important; object-position: center 20%; }
+.ptg-pdp__slot:not(.has-photo) .ptg-pdp__plus { position: absolute; right: 4px; bottom: 4px; z-index: 1; width: 22px; height: 22px; border-radius: 50%; background: var(--ptg-orange); color: #fff; font-size: 16px; display: grid; place-items: center; padding-bottom: 2px; }
 .ptg-pdp__slot em { position: absolute; top: 4px; left: 4px; background: var(--ptg-dark); color: #fff; border-radius: 999px; font-size: 10px; font-style: normal; font-weight: 700; padding: 2px 7px; }
 .ptg-pdp__dot { position: absolute; left: 4px; bottom: 4px; width: 9px; height: 9px; border-radius: 50%; background: var(--ptg-green); border: 2px solid #fff; }
 .ptg-pdp__dot.is-busy { background: var(--ptg-yellow); }

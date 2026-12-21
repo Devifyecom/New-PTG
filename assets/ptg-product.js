@@ -70,9 +70,10 @@
     return {
       id: S.id, kind: S.kind, variant: v, occasion: S.occasion, glow: S.glow, headline: S.headline.trim(), subtitle: S.subtitle.trim(), photos,
       extraProps: { Occasion: occ.name, 'Glow colour': glow.name },
-      toDesign() {
+      toDesign(withSamples) { // sample faces only ever fill EMPTY slots in the on-screen preview, never the print file
+        const faces = withSamples ? PTG.render.faces() : [];
         return { kind: S.kind, sizeLabel: S.size || v.title, occasion: S.occasion, headline: S.headline.trim(), subtitle: S.subtitle.trim(), glow: glow.hex,
-          colorHex: PTG.colorHex(S.color), photos: photos.map((p) => (p.img ? { img: p.img, zoom: p.zoom, x: p.x, y: p.y } : null)) };
+          colorHex: PTG.colorHex(S.color), photos: photos.map((p, i) => (p.img ? { img: p.img, zoom: p.zoom, x: p.x, y: p.y } : (faces[i] ? { img: faces[i], zoom: 100, x: 0, y: 0 } : null))) };
       },
       toConfig() {
         return { version: 1, designId: S.id, product: { handle: prod().handle, variantId: v.id, color: S.color, size: S.size }, occasion: S.occasion,
@@ -118,11 +119,12 @@
       return '<button type="button" role="radio" aria-checked="' + on + '" class="ptg-pdp__size' + (on ? ' is-on' : '') + '" data-size="' + esc(z) + '"' + (avail ? '' : ' disabled title="Sold out"') + '>' + esc(String(z).replace(/\s*\((horizontal|vertical)\)/i, '')) + '</button>';
     }).join('');
   }
+  const faceUrl = (i) => { const f = (PTG.catalog.assets && PTG.catalog.assets.faces) || []; return f[i] || ''; };
   function renderSlots() {
     $('[data-pdp-slots]').innerHTML = S.photos.map((p, i) => {
       const on = i === S.slot;
       return '<button type="button" class="ptg-pdp__slot' + (on ? ' is-on' : '') + (p.img ? ' has-photo' : '') + (p.busy ? ' is-busy' : '') + '" data-slot="' + i + '" aria-pressed="' + on + '" aria-label="Photo ' + (i + 1) + (p.img ? ', uploaded' : ', empty') + '">' +
-        (p.img ? '<img src="' + esc(p.objectUrl) + '" alt="">' : '<span class="ptg-pdp__plus" aria-hidden="true">+</span>') +
+        (p.img ? '<img src="' + esc(p.objectUrl) + '" alt="">' : (faceUrl(i) ? '<img class="ptg-pdp__face" src="' + esc(faceUrl(i)) + '" alt="">' : '') + '<span class="ptg-pdp__plus" aria-hidden="true">+</span>') +
         '<em>#' + (i + 1) + '</em>' + (p.img ? '<i class="ptg-pdp__dot' + (p.busy ? ' is-busy' : '') + '"></i>' : '') + '</button>';
     }).join('');
   }
@@ -190,7 +192,7 @@
     if (S.tab === 'photos' || raf || !PTG.render) return;
     raf = requestAnimationFrame(() => {
       raf = 0;
-      try { const r = PTG.render.preview(canvas, gift().toDesign(), S.tab); lastArt = r.artRect ? { rect: r.artRect, aspect: r.aspect } : null; drawMini(); }
+      try { const r = PTG.render.preview(canvas, gift().toDesign(true), S.tab); lastArt = r.artRect ? { rect: r.artRect, aspect: r.aspect } : null; drawMini(); }
       catch (e) { console.error('PTG preview failed', e); }
     });
   }
@@ -361,5 +363,5 @@
   if (window.matchMedia && matchMedia('(hover: none)').matches) drop.textContent = 'Tap here to choose photos (JPG, PNG, WEBP)';
 
   // the catalog/renderer scripts can load after this one: wait for them
-  (function start() { if (PTG.render && PTG.uploader && PTG.cart && PTG.catalog && PTG.occasion) { PTG.render.fontsReady().then(draw); renderAll(); } else setTimeout(start, 50); })();
+  (function start() { if (PTG.render && PTG.uploader && PTG.cart && PTG.catalog && PTG.occasion) { renderAll(); Promise.all([PTG.render.fontsReady(), PTG.render.assetsReady()]).then(draw); } else setTimeout(start, 50); })();
 })();

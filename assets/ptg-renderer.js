@@ -287,9 +287,41 @@
     }
   }
 
+  /* ---------- real blank-product photos (900x900 JPGs from the theme) and sample face cut-outs ---------- */
+  const BLACK = '#1c1b1a', MK = 800 / 900, MOY = 50; // photo is drawn 800x800 centred in the 800x900 design space
+  // print areas in photo pixels
+  const PHOTO_AREA = { tee: { x: 290, y: 228, w: 330 }, hoodie: { x: 319, y: 282, w: 262 }, blanket: { cx: 450, cy: 437, w: 555, maxH: 740 }, frame: { x: 143, y: 205, w: 614, h: 490 } };
+  const assets = { mock: {}, faces: [null, null, null, null, null], ready: null };
+  function loadImg(url) {
+    return new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = url; });
+  }
+  function assetsReady() {
+    if (!assets.ready) {
+      const a = (PTG.catalog && PTG.catalog.assets) || {};
+      const jobs = Object.keys(a.mockups || {}).map((k) => loadImg(a.mockups[k]).then((i) => { assets.mock[k] = i; }));
+      (a.faces || []).slice(0, 5).forEach((u, n) => jobs.push(loadImg(u).then((i) => { assets.faces[n] = i; })));
+      assets.ready = Promise.all(jobs).then(() => PTG.emit && PTG.emit('ptg:assets'));
+    }
+    return assets.ready;
+  }
+  /** Draw the real blank-product photo when we have one for this product + colour. Returns the print rect (design space) or null. */
+  function photoMock(ctx, d, aspect) {
+    const img = assets.mock[d.kind], A = PHOTO_AREA[d.kind];
+    if (!img || !A) return null;
+    const hex = d.colorHex || BLACK, isBlack = hex === BLACK;
+    let r;
+    if (d.kind === 'tee' || d.kind === 'hoodie') { if (!isBlack) return null; r = { x: A.x, y: A.y, w: A.w, h: A.w / aspect }; }
+    else if (d.kind === 'blanket') { let w = A.w, h = w / aspect; if (h > A.maxH) { h = A.maxH; w = h * aspect; } r = { x: A.cx - w / 2, y: A.cy - h / 2, w, h }; }
+    else if (d.kind === 'frame') { if (!isBlack || Math.abs(aspect - A.w / A.h) > 0.12) return null; r = A; }
+    else return null;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, BASE_W, BASE_H);
+    ctx.drawImage(img, 0, MOY, BASE_W, BASE_W);
+    return { x: r.x * MK, y: r.y * MK + MOY, w: r.w * MK, h: r.h * MK, r: 3 };
+  }
+
   function drawProduct(ctx, d, artCanvas) {
-    const hex = d.colorHex || '#1c1b1a';
-    const pr = MOCK[d.kind](ctx, hex, aspectFor(d.kind, d.sizeLabel));
+    const hex = d.colorHex || '#1c1b1a', aspect = aspectFor(d.kind, d.sizeLabel);
+    const pr = photoMock(ctx, d, aspect) || MOCK[d.kind](ctx, hex, aspect);
     placeArt(ctx, pr, artCanvas);
     return pr;
   }
@@ -371,7 +403,7 @@
     throw new Error('This device could not generate the print file. Please try a desktop browser.');
   }
   async function thumbnail(design, w) {
-    await fontsReady();
+    await fontsReady(); await assetsReady();
     const c = document.createElement('canvas'); c.width = w || 600; c.height = Math.round((w || 600) * 1.1);
     preview(c, Object.assign({}, design, { sample: false }), 'full');
     return new Promise((res) => c.toBlob(res, 'image/jpeg', 0.86));
@@ -388,5 +420,6 @@
     return fontsPromise;
   }
 
-  PTG.render = { art, preview, mount, production, thumbnail, slotRects, aspectFor, fontsReady, KINDS, BASE_W, BASE_H };
+  PTG.render = { art, preview, mount, production, thumbnail, slotRects, aspectFor, fontsReady, assetsReady, faces: () => assets.faces, KINDS, BASE_W, BASE_H };
+  assetsReady();
 })();

@@ -68,11 +68,12 @@
     }
     get price() { return this.variant ? this.variant.price : 0; }
     get colorName() { return this.color || (this.variant && this.variant.title) || ''; }
-    toDesign() {
+    toDesign(withSamples) { // sample faces only fill EMPTY slots in the on-screen preview, never the print file
+      const faces = withSamples ? PTG.render.faces() : [];
       return {
         kind: this.kind, sizeLabel: this.size || (this.variant && this.variant.title), occasion: this.occasion,
         headline: this.headline, subtitle: this.subtitle, glow: PTG.glow(this.glow).hex, colorHex: PTG.colorHex(this.color),
-        photos: this.photos.map((p) => (p.img ? { img: p.img, zoom: p.zoom, x: p.x, y: p.y } : null)),
+        photos: this.photos.map((p, i) => (p.img ? { img: p.img, zoom: p.zoom, x: p.x, y: p.y } : (faces[i] ? { img: faces[i], zoom: 100, x: 0, y: 0 } : null))),
       };
     }
     toConfig() {
@@ -135,9 +136,9 @@
   function renderSlots() {
     const g = cur();
     $('[data-ptg-slots]').innerHTML = g.photos.map((p, i) => {
-      const src = photoThumb(p);
-      return '<button type="button" class="ptg-slot' + (S.slot === i ? ' is-active' : '') + (src ? ' has-photo' : '') + '" data-slot="' + i + '" aria-label="Photo ' + (i + 1) + (src ? ', uploaded' : ', empty') + '" aria-pressed="' + (S.slot === i) + '">' +
-        (src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : '<span class="ptg-slot__plus" aria-hidden="true">+</span>') +
+      const src = photoThumb(p), face = ((CAT.assets && CAT.assets.faces) || [])[i] || '';
+      return '<button type="button" class="ptg-slot' + (S.slot === i ? ' is-active' : '') + (src ? ' has-photo' : '') + (!src && face ? ' has-sample' : '') + '" data-slot="' + i + '" aria-label="Photo ' + (i + 1) + (src ? ', uploaded' : ', empty') + '" aria-pressed="' + (S.slot === i) + '">' +
+        (src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : (face ? '<img class="ptg-slot__face" src="' + esc(face) + '" alt="" loading="lazy">' : '') + '<span class="ptg-slot__plus" aria-hidden="true">+</span>') +
         '<span class="ptg-slot__n">#' + (i + 1) + '</span>' +
         (src ? '<i class="ptg-slot__dot ptg-slot__dot--' + p.status + '" title="' + p.status + '"></i>' : '') +
         (i === 4 && src ? '<b class="ptg-slot__heart" aria-hidden="true">♥</b>' : '') + '</button>';
@@ -322,12 +323,12 @@
     raf = requestAnimationFrame(() => {
       raf = 0;
       try {
-        const r = PTG.render.preview(canvas, cur().toDesign(), S.tab);
+        const r = PTG.render.preview(canvas, cur().toDesign(true), S.tab);
         lastArt = r.artRect ? { rect: r.artRect, aspect: r.aspect } : null;
       } catch (e) { console.error('PTG preview failed', e); }
     });
   }
-  PTG.render.fontsReady().then(draw);
+  Promise.all([PTG.render.fontsReady(), PTG.render.assetsReady()]).then(draw);
 
   /* drag a photo directly on the preview */
   let drag = null;
