@@ -378,7 +378,7 @@
     try { dec = await PTG.uploader.decode(file); } catch (e) { return showUploadError(e.message); }
     const p = gift.photos[slot];
     if (p.objectUrl) URL.revokeObjectURL(p.objectUrl);
-    Object.assign(p, { img: dec.img, file, objectUrl: dec.objectUrl, remoteUrl: null, name: file.name, zoom: 100, x: 0, y: 0, status: PTG.uploader.configured() ? 'uploading' : 'local', error: '' });
+    Object.assign(p, { img: dec.img, file, objectUrl: dec.objectUrl, remoteUrl: null, originalFile: null, name: file.name, zoom: 100, x: 0, y: 0, status: PTG.uploader.configured() ? 'uploading' : 'local', error: '' });
     renderAll();
     if (!PTG.uploader.configured()) return;
     try {
