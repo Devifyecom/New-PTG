@@ -402,7 +402,7 @@
       <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>
     {%- endif -%}
 
-    {%- if template.name == 'product' and product.metafields.customix.campaign != blank -%}
+    {%- if template.name == 'product' and template.suffix != 'ptg-bootleg' and product.metafields.customix.campaign != blank -%}
       <script src="{{ 'ptg-cutout.js' | asset_url }}" defer="defer"></script>
       <script src="{{ 'ptg-customix-cutout.js' | asset_url }}" defer="defer"></script>
     {%- endif -%}
