@@ -20,6 +20,7 @@
       "endpoint": {{ settings.ptg_upload_endpoint | json }},
       "maxFileMB": {{ settings.ptg_max_file_mb | default: 15 }},
       "removeBgEndpoint": {{ settings.ptg_removebg_endpoint | default: '' | json }},
+      "removeBgAuto": {% if settings.ptg_removebg_auto == false %}false{% else %}true{% endif %},
       "testMode": {{ settings.ptg_test_mode | default: false }}
     },
     "products": {

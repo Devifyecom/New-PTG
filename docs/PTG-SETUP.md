@@ -30,7 +30,7 @@ Playfair Display, Plus Jakarta Sans, Cinzel and Cinzel Decorative load from Goog
       supabase functions deploy ptg-removebg --no-verify-jwt
       supabase secrets set REMOVE_BG_API_KEY=... PTG_ALLOWED_ORIGINS=https://printtogift.com,https://<store>.myshopify.com
 
-  Then paste `https://<project>.supabase.co/functions/v1/ptg-removebg` into the theme setting. Every use spends remove.bg credits and sends the customer's photo to remove.bg, so mention it in your privacy policy. Customers can restore the original photo after removing the background. The function limits files to 10 MB and checks image type; it has no rate limiting, so watch credit use.
+  Then paste `https://<project>.supabase.co/functions/v1/ptg-removebg` into the theme setting. Every use spends remove.bg credits and sends the customer's photo to remove.bg, so mention it in your privacy policy. With *Remove backgrounds automatically on upload* ticked (default), every new photo is cut out right after it uploads, using one credit per photo; customers can untick it in the studio (remembered on their device) or press Restore Original. The original photo is kept if removal fails. Customers can restore the original photo after removing the background. The function limits files to 10 MB and checks image type; it has no rate limiting, so watch credit use.
 
 ## Known limits
 - Mockups are drawn vector shapes, not photography; upload product photos if you want realistic ones.

@@ -1544,6 +1544,13 @@
         "info": "POST multipart (file) returning a transparent PNG. Leave empty to hide the Remove Background button. See docs/PTG-SETUP.md."
       },
       {
+        "type": "checkbox",
+        "id": "ptg_removebg_auto",
+        "label": "Remove backgrounds automatically on upload",
+        "default": true,
+        "info": "Only when the endpoint above is set. Each upload spends one remove.bg credit; customers can switch it off in the studio."
+      },
+      {
         "type": "range",
         "id": "ptg_max_file_mb",
         "label": "Max photo size",

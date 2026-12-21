@@ -111,3 +111,5 @@
 .ptg-gallery__thumbs button.is-active { border-color: var(--ptg-orange, #eb5a08); }
 .ptg-gallery__thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ptg-stage canvas[hidden], .ptg-gallery[hidden] { display: none; }
+.ptg-check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--ptg-muted); margin: 10px 0 4px; cursor: pointer; }
+.ptg-check input { width: 18px; height: 18px; accent-color: var(--ptg-orange); }
