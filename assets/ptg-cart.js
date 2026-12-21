@@ -55,6 +55,11 @@
       });
       items.push({ id: g.variant.id, quantity: 1, properties });
     }
+    return post(items, progress);
+  }
+
+  /** POST line items to the Ajax Cart API and refresh the drawer / bag counter. */
+  async function post(items, progress) {
     say(progress, 'Adding to your bag…');
     const res = await fetch(PTG.catalog.routes.cartAdd + '.js', {
       method: 'POST',
@@ -76,5 +81,15 @@
     return data;
   }
 
-  PTG.cart = { addGifts };
+  /** Product page: one design added as a single line with a quantity (bundle discounts count units). */
+  async function addPack(g, qty, progress) {
+    const hidden = await prepareGift(g, 0, 1, progress);
+    const pct = PTG.tierPct(qty);
+    const properties = Object.assign({}, g.extraProps || {}, {
+      Headline: g.headline, Subtitle: g.subtitle,
+    }, hidden, { _design_id: g.id, _bundle: qty + '-pack-' + pct + 'pct' });
+    return post([{ id: g.variant.id, quantity: qty, properties }], progress);
+  }
+
+  PTG.cart = { addGifts, addPack };
 })();
