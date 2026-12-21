@@ -266,20 +266,25 @@
       if (!blob) throw new Error('Please upload the photo again, then remove its background.');
       let out;
       if (removeBgUrl()) {
-        // accurate cut-out through the remove.bg edge function
-        const fd = new FormData(); fd.append('file', blob, p.name || 'photo.png');
-        const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 90000);
-        let res;
-        try { res = await fetch(removeBgUrl(), { method: 'POST', body: fd, signal: ctrl.signal }); } finally { clearTimeout(timer); }
-        if (!res.ok) {
-          let msg = 'Background removal failed (' + res.status + ').';
-          try { const j = await res.clone().json(); if (j && j.error) msg = j.error; } catch (e) { /* not JSON */ }
-          throw new Error(msg);
+        // accurate cut-out through the remove.bg edge function; if the service is down or out of credits, use the in-browser remover
+        try {
+          // accurate cut-out through the remove.bg edge function
+          const fd = new FormData(); fd.append('file', blob, p.name || 'photo.png');
+          const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 90000);
+          let res;
+          try { res = await fetch(removeBgUrl(), { method: 'POST', body: fd, signal: ctrl.signal }); } finally { clearTimeout(timer); }
+          if (!res.ok) {
+            let msg = 'Background removal failed (' + res.status + ').';
+            try { const j = await res.clone().json(); if (j && j.error) msg = j.error; } catch (e) { /* not JSON */ }
+            throw new Error(msg);
+          }
+          out = await res.blob();
+          if (!/^image\/png/.test(out.type)) throw new Error('The background remover returned an unexpected file.');
+        } catch (e) {
+          out = await PTG.cutout(blob);
         }
-        out = await res.blob();
-        if (!/^image\/png/.test(out.type)) throw new Error('The background remover returned an unexpected file.');
       } else {
-        // no service configured: free in-browser remover (plain backgrounds only)
+        // no service configured: in-browser remover (plain backgrounds instantly, everything else with the AI model)
         out = await PTG.cutout(blob);
       }
       // the customer may have replaced or removed the photo while we waited: drop the result then
