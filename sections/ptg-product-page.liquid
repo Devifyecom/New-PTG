@@ -18,82 +18,96 @@
     <div class="ptg-pdp__grid">
       <!-- ============ LEFT: live preview ============ -->
       <div class="ptg-pdp__media">
-        <div class="ptg-pdp__stage">
-          <div class="ptg-pdp__badges">
-            <span class="ptg-pdp__live"><i></i>Live Preview</span>
-            <span class="ptg-pdp__colourtag" data-pdp-colortag></span>
-            <button type="button" class="ptg-pdp__reset" data-pdp-reset>Reset</button>
+        <div class="ptg-pdp__card ptg-pdp__stagecard">
+          <div class="ptg-pdp__tabs" role="tablist" aria-label="Preview view">
+            <button type="button" role="tab" class="is-on" aria-selected="true" data-pdp-tab="full">Full Product View</button>
+            <button type="button" role="tab" aria-selected="false" data-pdp-tab="close">Close-Up Print</button>
+            <button type="button" role="tab" aria-selected="false" data-pdp-tab="box">Luxury Gift Box</button>
+            <button type="button" role="tab" aria-selected="false" data-pdp-tab="photos">Real Product Photos</button>
           </div>
-          <canvas width="900" height="1000" data-pdp-canvas aria-label="Live preview of your custom tee"></canvas>
-          <div class="ptg-pdp__sizeguide" data-pdp-sizeguide hidden>
-            <h3>Size guide (cm)</h3>
-            <div class="ptg-pdp__table" role="table">
-              <div role="row"><b>Size</b><b>Chest</b><b>Length</b></div>
-              <div role="row"><span>S</span><span>51</span><span>71</span></div>
-              <div role="row"><span>M</span><span>54</span><span>73</span></div>
-              <div role="row"><span>L</span><span>57</span><span>76</span></div>
-              <div role="row"><span>XL</span><span>60</span><span>78</span></div>
-              <div role="row"><span>2XL</span><span>63</span><span>80</span></div>
-            </div>
-            <p>Flat measurements. If you are between sizes, size up for a relaxed vintage fit.</p>
+          <span class="ptg-pdp__chip" data-pdp-tag></span>
+          <div class="ptg-pdp__stage">
+            <canvas width="1200" height="1350" data-pdp-canvas aria-label="Live preview of your custom design"></canvas>
+            <div class="ptg-pdp__gallery" data-pdp-gallery hidden></div>
+            <p class="ptg-pdp__hint" data-pdp-hint>Tip: drag a photo on the preview to reposition it.</p>
           </div>
-        </div>
-        <div class="ptg-pdp__tabs" role="tablist" aria-label="Preview view">
-          <button type="button" role="tab" class="is-active" aria-selected="true" data-pdp-tab="full">Front Mockup</button>
-          <button type="button" role="tab" aria-selected="false" data-pdp-tab="close">Print Detail</button>
-          <button type="button" role="tab" aria-selected="false" data-pdp-tab="size">Size Guide</button>
+          <div class="ptg-pdp__fabric" data-pdp-colorstep>
+            <p class="ptg-pdp__k">Choose fabric color</p>
+            <h3 class="ptg-pdp__colorname" data-pdp-colorname></h3>
+            <div class="ptg-pdp__swatches" data-pdp-swatches role="radiogroup" aria-label="Fabric colour"></div>
+          </div>
         </div>
       </div>
 
-      <!-- ============ RIGHT: buy box ============ -->
+      <!-- ============ RIGHT: builder ============ -->
       <div class="ptg-pdp__buy">
-        <p class="ptg-eyebrow">{{ section.settings.eyebrow | escape }}</p>
-        <h1 class="ptg-pdp__title">{{ product_obj.title | escape }}</h1>
-        <p class="ptg-pdp__tagline">{{ section.settings.tagline | escape }}</p>
-        <p class="ptg-pdp__rating"><span aria-hidden="true">★★★★★</span> <b>{{ section.settings.rating | escape }}/5</b> <a href="#ptg-pdp-reviews-{{ section.id }}">({{ section.settings.review_count | escape }} verified reviews)</a></p>
-
-        <div class="ptg-pdp__price">
-          <strong data-pdp-price>{{ first_v.price | money }}</strong>
-          <s data-pdp-compare {% unless compare > 0 %}hidden{% endunless %}>{{ compare | money }}</s>
-          <em data-pdp-save {% unless compare > 0 %}hidden{% endunless %}>
-            {%- if compare > 0 -%}Save {{ compare | minus: first_v.price | times: 100 | divided_by: compare }}%{%- endif -%}
-          </em>
+        <div class="ptg-pdp__head">
+          <p class="ptg-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+          <h1 class="ptg-pdp__title" data-pdp-title>{{ product_obj.title | escape }}</h1>
+          <p class="ptg-pdp__rating"><span aria-hidden="true">★★★★★</span> <b>{{ section.settings.rating | escape }}/5</b> <a href="#ptg-pdp-reviews-{{ section.id }}">({{ section.settings.review_count | escape }} verified reviews)</a></p>
         </div>
 
-        <div class="ptg-pdp__step" data-pdp-colorstep>
-          <div class="ptg-pdp__steph"><span>1. Garment colour</span><b data-pdp-colorname></b></div>
-          <div class="ptg-pdp__swatches" data-pdp-swatches role="radiogroup" aria-label="Garment colour"></div>
-        </div>
+        <section class="ptg-pdp__card" data-pdp-prodstep>
+          <p class="ptg-pdp__k">Step 1 · Choose your keepsake</p>
+          <h2 class="ptg-pdp__h">Pick a Product</h2>
+          <div class="ptg-pdp__prods" data-pdp-products role="radiogroup" aria-label="Product"></div>
+        </section>
 
-        <div class="ptg-pdp__step" data-pdp-sizestep>
-          <div class="ptg-pdp__steph"><span>2. Size</span><button type="button" class="ptg-pdp__link" data-pdp-sizechart>Size chart</button></div>
-          <div class="ptg-pdp__sizes" data-pdp-sizes role="radiogroup" aria-label="Size"></div>
-        </div>
+        <section class="ptg-pdp__card">
+          <div class="ptg-pdp__cardhead"><div><p class="ptg-pdp__k">1-click gift moments</p><h2 class="ptg-pdp__h">Choose From 10 Special Life Moments</h2></div><span class="ptg-pdp__pillmini">Moments Only</span></div>
+          <div class="ptg-pdp__moments" data-pdp-moments></div>
+        </section>
 
-        <div class="ptg-pdp__custom">
-          <div class="ptg-pdp__steph"><span>3. Customise your keepsake</span><i class="ptg-pdp__sync">Live sync</i></div>
-          <div class="ptg-pdp__texts">
-            <label><span>Top text <small data-pdp-topcount>0 / 18</small></span><input type="text" maxlength="18" data-pdp-top value="{{ section.settings.default_top | escape }}" autocomplete="off"></label>
-            <label><span>Bottom text <small data-pdp-botcount>0 / 24</small></span><input type="text" maxlength="24" data-pdp-bottom value="{{ section.settings.default_bottom | escape }}" autocomplete="off"></label>
-          </div>
-          <p class="ptg-pdp__lbl">Design template <b data-pdp-tplname></b></p>
-          <div class="ptg-pdp__tpls" data-pdp-templates role="radiogroup" aria-label="Design template"></div>
-          <p class="ptg-pdp__lbl">Upload your 5 photos <small>Auto-feathered • No squares</small></p>
+        <section class="ptg-pdp__card">
+          <div class="ptg-pdp__cardhead"><div><p class="ptg-pdp__k">Your 5 favorite photos</p><h2 class="ptg-pdp__h">Upload &amp; Adjust Each Photo</h2></div><button type="button" class="ptg-pdp__link" data-pdp-resetall>Reset Position</button></div>
           <div class="ptg-pdp__slots" data-pdp-slots></div>
-          <label class="ptg-pdp__auto"><input type="checkbox" data-pdp-auto checked> Remove backgrounds automatically (neat feathered cut-outs)</label>
+          <div class="ptg-pdp__editor">
+            <div class="ptg-pdp__edtop">
+              <div class="ptg-pdp__edname"><b class="ptg-pdp__tag" data-pdp-edlabel>Photo #1</b><span data-pdp-edrole></span></div>
+              <button type="button" class="ptg-pdp__dark" data-pdp-upload>Upload Photo</button>
+            </div>
+            <label class="ptg-pdp__auto"><input type="checkbox" data-pdp-auto checked> Remove background automatically when I upload a photo</label>
+            <div class="ptg-pdp__edbtns">
+              <button type="button" class="ptg-pdp__ghost" data-pdp-removebg hidden>Remove Background</button>
+              <button type="button" class="ptg-pdp__ghost" data-pdp-restore hidden>Restore Original</button>
+              <button type="button" class="ptg-pdp__ghost" data-pdp-remove hidden>Remove Photo</button>
+            </div>
+            <p class="ptg-pdp__edhint">Backgrounds are removed automatically (busy photos take a few seconds). Use Restore Original to undo.</p>
+            <div class="ptg-pdp__drop" data-pdp-drop>or drag &amp; drop a photo here (JPG, PNG, WEBP)</div>
+            <p class="ptg-pdp__msg" data-pdp-photomsg role="status" hidden></p>
+            <div class="ptg-pdp__sliders">
+              <label><span>Zoom Size <output data-pdp-out="zoom">100%</output></span><input type="range" min="100" max="300" step="1" value="100" data-pdp-adjust="zoom"></label>
+              <label><span>Move Left/Right <output data-pdp-out="x">0</output></span><input type="range" min="-100" max="100" step="1" value="0" data-pdp-adjust="x"></label>
+              <label><span>Move Up/Down <output data-pdp-out="y">0</output></span><input type="range" min="-100" max="100" step="1" value="0" data-pdp-adjust="y"></label>
+            </div>
+          </div>
           <input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden data-pdp-file>
-          <p class="ptg-pdp__msg" data-pdp-photomsg role="status" hidden></p>
-        </div>
+        </section>
 
-        <div class="ptg-pdp__step">
-          <div class="ptg-pdp__steph"><span>4. Mix &amp; match bundle savings</span><i class="ptg-pdp__upto" data-pdp-upto></i></div>
+        <section class="ptg-pdp__card">
+          <div class="ptg-pdp__cardhead"><div><p class="ptg-pdp__k">Glow color &amp; words</p><h2 class="ptg-pdp__h">Write Your Heartfelt Message</h2></div><div class="ptg-pdp__glows" data-pdp-glow role="radiogroup" aria-label="Glow colour"></div></div>
+          <div class="ptg-pdp__texts">
+            <label><span>Top Headline</span><input type="text" maxlength="28" data-pdp-top value="{{ section.settings.default_top | escape }}" autocomplete="off"><small data-pdp-topcount></small></label>
+            <label><span>Bottom Subtitle</span><input type="text" maxlength="28" data-pdp-bottom value="{{ section.settings.default_bottom | escape }}" autocomplete="off"><small data-pdp-botcount></small></label>
+          </div>
+        </section>
+
+        <section class="ptg-pdp__card">
+          <div data-pdp-sizestep>
+            <p class="ptg-pdp__k">Choose size</p>
+            <div class="ptg-pdp__sizes" data-pdp-sizes role="radiogroup" aria-label="Size"></div>
+          </div>
+          <p class="ptg-pdp__k ptg-pdp__k--gap">Buy more &amp; save money <i class="ptg-pdp__inst">Instant Discount</i></p>
           <div class="ptg-pdp__bundles" data-pdp-bundles role="radiogroup" aria-label="Bundle size"></div>
-        </div>
-
-        <button type="button" class="ptg-pdp__cta" data-pdp-add>Add to Cart — <span data-pdp-total>{{ first_v.price | money }}</span></button>
-        <p class="ptg-pdp__err" data-pdp-error role="alert" hidden></p>
-        <p class="ptg-pdp__prog" data-pdp-progress role="status" hidden></p>
-        <p class="ptg-pdp__note">{{ section.settings.dispatch_note | escape }}</p>
+          <div class="ptg-pdp__totals">
+            <div class="ptg-pdp__trow"><span>Total Price (AUD)</span><span data-pdp-ship></span></div>
+            <div class="ptg-pdp__price"><s data-pdp-compare hidden></s><strong data-pdp-price></strong><em data-pdp-save hidden></em></div>
+          </div>
+          <button type="button" class="ptg-pdp__cta" data-pdp-add><span data-pdp-addlabel>Add My Custom Gift To Bag</span></button>
+          <p class="ptg-pdp__err" data-pdp-error role="alert" hidden></p>
+          <p class="ptg-pdp__prog" data-pdp-progress role="status" hidden></p>
+          <p class="ptg-pdp__note">{{ section.settings.dispatch_note | escape }}</p>
+        </section>
       </div>
     </div>
 
@@ -147,6 +161,7 @@
       "title": {{ product_obj.title | json }},
       "handle": {{ product_obj.handle | json }},
       "options": {{ product_obj.options | json }},
+      "images": [{%- for img in product_obj.images limit: 8 -%}{{ img | image_url: width: 900 | json }}{% unless forloop.last %},{% endunless %}{%- endfor -%}],
       "defaultVariant": {{ first_v.id | json }},
       "variants": [
         {%- for v in product_obj.variants -%}
@@ -169,12 +184,12 @@
   "settings": [
     { "type": "text", "id": "crumb_label", "label": "Breadcrumb label", "default": "Custom Studio" },
     { "type": "url", "id": "crumb_url", "label": "Breadcrumb link" },
-    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "COMFORT COLORS 1717 · 200 GSM COTTON" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "5-PHOTO STUDIO · CUSTOM KEEPSAKE" },
     { "type": "textarea", "id": "tagline", "label": "Tagline", "default": "Wear the people you love most. Turn your favorite memories into an heirloom vintage tee — hand-blended to look like a 90s original." },
     { "type": "text", "id": "rating", "label": "Rating", "default": "4.9" },
     { "type": "text", "id": "review_count", "label": "Review count", "default": "32+" },
-    { "type": "text", "id": "default_top", "label": "Default top text", "default": "MY FOREVER" },
-    { "type": "text", "id": "default_bottom", "label": "Default bottom text", "default": "ALWAYS BY MY SIDE" },
+    { "type": "text", "id": "default_top", "label": "Default top text", "default": "NO MORE BORING GIFTS" },
+    { "type": "text", "id": "default_bottom", "label": "Default bottom text", "default": "BEST FRIEND SUPERSTAR" },
     { "type": "text", "id": "dispatch_note", "label": "Note under the button", "default": "Dispatched fresh from Australia · 30-day print quality guarantee" },
     { "type": "text", "id": "how_eyebrow", "label": "How it works eyebrow", "default": "EFFORTLESS CUSTOM STUDIO" },
     { "type": "text", "id": "how_heading", "label": "How it works heading", "default": "How It Works" },
