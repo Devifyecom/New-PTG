@@ -74,7 +74,9 @@
     const count = prices.length;
     const subtotal = prices.reduce((a, b) => a + b, 0);
     const pct = PTG.tierPct(count);
-    const discount = Math.round((subtotal * pct) / 100);
+    // Shopify takes the percentage off each unit and rounds that unit discount DOWN to whole cents,
+    // so do the same per gift (every gift is one unit) or the total drifts by a few cents.
+    const discount = prices.reduce((a, p) => a + Math.floor((p * pct) / 100), 0);
     const total = subtotal - discount;
     const threshold = catalog.rules.freeShipThreshold || 0;
     return {
