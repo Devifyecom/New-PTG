@@ -34,13 +34,21 @@
           <span class="ptg-chip">★ {{ section.settings.main_badge | escape }}</span>
           <span class="ptg-chip ptg-chip--dark">{{ section.settings.main_price | escape }}</span>
         </div>
+        {%- if section.settings.main_image != blank -%}
+          {{ section.settings.main_image | image_url: width: 1000 | image_tag: class: 'ptg-mock ptg-mock--photo', width: 560, height: 640, loading: 'eager', fetchpriority: 'high', alt: section.settings.main_image.alt | default: 'Best friend superstar T-shirt', style: 'aspect-ratio: 560 / 640' }}
+        {%- else -%}
         <canvas class="ptg-mock" width="560" height="640" data-ptg-mockup='{"kind":"tee","occasion":"best-friend","color":"black"}' role="img" aria-label="Best friend superstar T-shirt preview"></canvas>
+        {%- endif -%}
         <blockquote class="ptg-quote">“{{ section.settings.quote | escape }}”<cite>— {{ section.settings.quote_by | escape }}</cite></blockquote>
       </a>
       <div class="ptg-hero__side">
         <a class="ptg-showcard ptg-showcard--yellow" href="#ptg-studio" data-ptg-pick='{"kind":"tee","occasion":"newborn","color":"white"}'>
           <span class="ptg-chip ptg-chip--orange">NEWBORN STAR</span>
+          {%- if section.settings.side_image != blank -%}
+            {{ section.settings.side_image | image_url: width: 800 | image_tag: class: 'ptg-mock ptg-mock--photo', width: 420, height: 470, loading: 'lazy', alt: section.settings.side_image.alt | default: 'Newborn superstar T-shirt', style: 'aspect-ratio: 420 / 470' }}
+          {%- else -%}
           <canvas class="ptg-mock" width="420" height="470" data-ptg-mockup='{"kind":"tee","occasion":"newborn","color":"white"}' role="img" aria-label="Newborn superstar T-shirt preview"></canvas>
+          {%- endif -%}
           <span class="ptg-showcard__label">Welcome To The World</span>
         </a>
         <div class="ptg-showcard ptg-showcard--info">
@@ -63,6 +71,8 @@
     { "type": "textarea", "id": "text", "label": "Description", "default": "No more boring gift cards or flowers that fade away. Upload 5 favorite photos of your baby, partner, parents, or best friend—and watch their eyes light up when they open a surprise gift nobody expects." },
     { "type": "text", "id": "cta_primary", "label": "Primary button", "default": "Start Creating Your Gift" },
     { "type": "text", "id": "cta_secondary", "label": "Secondary button", "default": "Explore Bundle Savings" },
+    { "type": "image_picker", "id": "main_image", "label": "Main showcase image (Files)" },
+    { "type": "image_picker", "id": "side_image", "label": "Newborn card image (Files)" },
     { "type": "text", "id": "main_badge", "label": "Featured badge", "default": "#1 Surprise Gift" },
     { "type": "text", "id": "main_price", "label": "Featured price badge", "default": "$44.95 AUD" },
     { "type": "text", "id": "quote", "label": "Testimonial (placeholder until real)", "default": "Nobody at the party saw this coming—best gift ever!" },

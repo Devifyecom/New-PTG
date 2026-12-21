@@ -2,7 +2,10 @@
   "sections": {
     "hero": {
       "type": "ptg-hero",
-      "settings": {},
+      "settings": {
+        "main_image": "shopify://shop_images/Gemini_Generated_Image_49cef69c00c650a0.jpg",
+        "side_image": "shopify://shop_images/71d57e6a-4d06-45b7-a8f2-d5feb2ed8d6d.webp"
+      },
       "blocks": {
         "trust-1": {
           "type": "trust",
