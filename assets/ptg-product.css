@@ -9,7 +9,7 @@
 
 .ptg-pdp__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(20px, 3vw, 40px); align-items: start; }
 .ptg-pdp__media { position: sticky; top: 100px; }
-.ptg-pdp__buy { min-width: 0; display: grid; gap: 20px; }
+.ptg-pdp__buy { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .ptg-pdp__card { background: var(--ptg-bg2); border: 1px solid var(--ptg-border); border-radius: 28px; padding: clamp(16px, 2vw, 24px); }
 .ptg-pdp__head { padding: 0 4px; }
 .ptg-pdp__title { font: 700 clamp(28px, 3.4vw, 44px)/1.08 var(--ptg-serif); letter-spacing: -.01em; margin: 6px 0 8px; color: var(--ptg-text); }
@@ -168,19 +168,19 @@
   .ptg-pdp__mini canvas { width: 100%; height: auto; border-radius: 10px; background: #ecebe8; display: block; }
   .ptg-pdp__mini span { font-size: 10px; font-weight: 700; color: var(--ptg-muted); }
   .ptg-pdp__stage canvas { max-height: none; width: 100%; }
-  .ptg-pdp__grid { grid-template-columns: 1fr; }
+  .ptg-pdp__grid { grid-template-columns: minmax(0, 1fr); }
   .ptg-pdp__media { position: static; }
   .ptg-pdp__trust { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ptg-pdp__steps, .ptg-pdp__revgrid { grid-template-columns: 1fr; }
+  .ptg-pdp__steps, .ptg-pdp__revgrid { grid-template-columns: minmax(0, 1fr); }
   .ptg-pdp__sticky:not([hidden]) { display: flex; }
   .ptg-pdp { padding-bottom: 96px; }
 }
 @media (max-width: 560px) {
-  .ptg-pdp__texts, .ptg-pdp__sliders { grid-template-columns: 1fr; }
+  .ptg-pdp__texts, .ptg-pdp__sliders { grid-template-columns: minmax(0, 1fr); }
   .ptg-pdp__bundles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 8px; }
-  .ptg-pdp__moments { grid-template-columns: 1fr; }
+  .ptg-pdp__moments { grid-template-columns: minmax(0, 1fr); }
   .ptg-pdp__tabs button { font-size: 12px; padding-inline: 8px; }
-  .ptg-pdp__trust { grid-template-columns: 1fr; }
+  .ptg-pdp__trust { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* six small slots on phones: keep the faces visible */
