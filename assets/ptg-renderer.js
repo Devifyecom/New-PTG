@@ -514,7 +514,7 @@
     wedding: [7, 9, 8, 11, 6, 10],
     partner: [6, 10, 7, 9, 8, 11],
     grandparents: [7, 1, 10, 2, 6, 4],
-    reunion: [13, 14, 12, 16, 15, 9],
+    reunion: [10, 1, 7, 9, 4], // mixed ages from the standalone cards (the family cut-outs only fit their own positions in Family Portrait)
     pets: [17, 18, 19, 20, 21], // illustrated pets (cards 18-22): golden dog front-centre, cats and dogs around
     family: [15, 12, 13, 14, 16] // baby front-centre, dad / mum behind, boy / girl at the sides (cards 13-17 carry their bodies)
   };
