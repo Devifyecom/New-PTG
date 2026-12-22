@@ -39,19 +39,38 @@
      overlapping exactly like the family reference so bodies tuck behind each other. */
   const CLUSTER_REF = [[330, 907, 520, 693], [40, 400, 600, 800], [520, 410, 630, 840], [0, 800, 600, 800], [640, 880, 540, 720]];
   const CLUSTER_BOX = { x: 0, y: 400, w: 1180, h: 1200 };
-  function clusterRects(aspect) { // aspect = W/H; work in H = 1 units
+  /* Fewer than 5 photos: the design adapts instead of leaving empty holes. Boxes are in the same reference pixels as CLUSTER_REF;
+     the j-th filled photo (in slot order) takes boxes[j]; `order` = drawing order (back to front) as indexes into that list. */
+  const ADAPT = {
+    1: { boxes: [[0, 400, 900, 1200]], order: [0] },
+    2: { boxes: [[0, 480, 640, 853], [500, 420, 640, 853]], order: [1, 0] },
+    3: { boxes: [[300, 640, 560, 747], [0, 400, 560, 747], [600, 400, 560, 747]], order: [1, 2, 0] },
+    4: { boxes: [[0, 800, 580, 773], [60, 400, 520, 693], [580, 400, 520, 693], [580, 800, 580, 773]], order: [1, 2, 3, 0] },
+  };
+  const boundsOf = (bs) => { const x = Math.min(...bs.map((b) => b[0])), y = Math.min(...bs.map((b) => b[1])); return { x, y, w: Math.max(...bs.map((b) => b[0] + b[2])) - x, h: Math.max(...bs.map((b) => b[1] + b[3])) - y }; };
+  /** Slot indexes (0-4) that currently hold a customer photo. */
+  const activeSlots = (photos) => (photos || []).slice(0, 5).map((p, i) => (p && p.img ? i : -1)).filter((i) => i >= 0);
+  const adaptiveFor = (active) => (active && active.length > 0 && active.length < 5 ? ADAPT[active.length] : null);
+  function clusterRects(aspect, refBoxes, gbox) { // aspect = W/H; work in H = 1 units
+    refBoxes = refBoxes || CLUSTER_REF; gbox = gbox || CLUSTER_BOX;
     const wide = aspect > 1.05;
     const availW = wide ? aspect * 0.62 : COLLAGE.w * aspect, availH = wide ? 0.76 : COLLAGE.h;
-    const s = Math.min(availW / CLUSTER_BOX.w, availH / CLUSTER_BOX.h);
-    const ox = (aspect - CLUSTER_BOX.w * s) / 2, oy = (wide ? 0.15 : COLLAGE.y) + (availH - CLUSTER_BOX.h * s) / 2;
-    return CLUSTER_REF.map((b) => ({ x: (ox + (b[0] - CLUSTER_BOX.x) * s) / aspect, y: oy + (b[1] - CLUSTER_BOX.y) * s, w: b[2] * s / aspect, h: b[3] * s }));
+    const s = Math.min(availW / gbox.w, availH / gbox.h);
+    const ox = (aspect - gbox.w * s) / 2, oy = (wide ? 0.15 : COLLAGE.y) + (availH - gbox.h * s) / 2;
+    return refBoxes.map((b) => ({ x: (ox + (b[0] - gbox.x) * s) / aspect, y: oy + (b[1] - gbox.y) * s, w: b[2] * s / aspect, h: b[3] * s }));
   }
 
   /** Slot rectangles in ART units (0..1 of artwork width/height). Index 4 is the heart bounding box. */
-  function slotRects(layoutId, aspect) {
+  function slotRects(layoutId, aspect, active) {
     const L = LAYOUTS[layoutId] || LAYOUTS.hero;
     const toArt = (r) => ({ x: COLLAGE.x + r[0] * COLLAGE.w, y: COLLAGE.y + r[1] * COLLAGE.h, w: r[2] * COLLAGE.w, h: r[3] * COLLAGE.h });
-    if (L.cluster) return clusterRects(aspect);
+    if (L.cluster) {
+      const A = adaptiveFor(active);
+      if (!A) return clusterRects(aspect);
+      const rs = clusterRects(aspect, A.boxes, boundsOf(A.boxes)), out = [];
+      active.forEach((slot, j) => { out[slot] = rs[j]; });
+      return out;
+    }
     const rects = L.slots.map(toArt);
     if (L.cluster) return clusterRects(aspect);
     if (!L.heart) return rects;
@@ -63,7 +82,7 @@
 
   const layoutOf = (id) => LAYOUTS[id] || LAYOUTS.hero;
   /** Slot indexes from front to back (for hit-testing). */
-  const hitOrder = (id) => (layoutOf(id).order || [1, 2, 3, 0, 4]).slice().reverse();
+  const hitOrder = (id, active) => { const A = layoutOf(id).cluster && adaptiveFor(active); return (A ? A.order.map((j) => active[j]) : (layoutOf(id).order || [1, 2, 3, 0, 4])).slice().reverse(); };
   const hasHeart = (id) => !!layoutOf(id).heart;
   /** Number of photo slots every layout offers: always 5. */
   const slotCount = () => 5;
@@ -184,10 +203,11 @@
     // collage layer
     const layer = document.createElement('canvas'); layer.width = W; layer.height = H;
     const lc = layer.getContext('2d');
-    const rects = slotRects(occ.layout, aspect);
-    const pxRects = rects.map((r) => ({ x: r.x * W, y: r.y * H, w: r.w * W, h: r.h * H, heart: r.heart }));
     const LY = layoutOf(occ.layout), cluster = !!LY.cluster;
-    const order = cluster ? LY.order : [1, 2, 3, 0]; // supporting photos first, star photo on top
+    const active = activeSlots(design.photos), A = cluster ? adaptiveFor(active) : null; // 1-4 photos: a layout made for exactly that many
+    const rects = slotRects(occ.layout, aspect, A ? active : null);
+    const pxRects = rects.map((r) => (r ? { x: r.x * W, y: r.y * H, w: r.w * W, h: r.h * H, heart: r.heart } : null));
+    const order = A ? A.order.map((j) => active[j]) : (cluster ? LY.order : [1, 2, 3, 0]); // supporting photos first, star photo on top
     order.forEach((i) => {
       const r = pxRects[i], ph = design.photos && design.photos[i];
       if (i === 5 && !(ph && ph.img)) return; // the top photo is optional
@@ -201,7 +221,7 @@
       rr(lc, pxRects[0].x, pxRects[0].y, pxRects[0].w, pxRects[0].h, W * 0.012); lc.stroke(); lc.restore();
     }
     if (cluster) { // bodies fade out softly at the bottom, like the reference picture
-      const bot = Math.max(...pxRects.map((r) => r.y + r.h)), top = bot - H * 0.09;
+      const bot = Math.max(...pxRects.filter(Boolean).map((r) => r.y + r.h)), top = bot - H * 0.09;
       const fg = lc.createLinearGradient(0, top, 0, bot); fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(1, 'rgba(0,0,0,1)');
       lc.save(); lc.globalCompositeOperation = 'destination-out'; lc.fillStyle = fg; lc.fillRect(0, top, W, bot - top + 2); lc.restore();
     }
@@ -542,6 +562,6 @@
       c.setAttribute('aria-hidden', 'true'); el.replaceChildren(c);
     });
   }
-  PTG.render = { momentFaces, momentThumb, fillMomentThumbs, art, preview, mount, production, thumbnail, slotRects, hitOrder, hasHeart, slotCount, aspectFor, fontsReady, assetsReady, bgReady, faces: () => assets.faces, KINDS, BASE_W, BASE_H };
+  PTG.render = { momentFaces, momentThumb, fillMomentThumbs, art, preview, mount, production, thumbnail, slotRects, hitOrder, activeSlots, hasHeart, slotCount, aspectFor, fontsReady, assetsReady, bgReady, faces: () => assets.faces, KINDS, BASE_W, BASE_H };
   assetsReady();
 })();

@@ -13,10 +13,9 @@
     if (!PTG.uploader.configured()) { props._storage = 'NONE (test mode - no print files)'; return props; }
 
     // 1) any photo not yet stored
-    const topOn = PTG.render.slotCount(PTG.occasion(g.occasion).layout) > 5;
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 5; i++) {
       const p = g.photos[i];
-      if (i === 5 && !(topOn && p.img)) continue; // optional top photo
+      if (!p || !p.img) continue; // only the photos the customer actually added (1 to 5)
       if (!p.remoteUrl) {
         say(progress, 'Saving photo ' + (i + 1) + ' for ' + tag + '…');
         p.remoteUrl = await PTG.uploader.upload(p.file, 'photo', g.id, p.name);

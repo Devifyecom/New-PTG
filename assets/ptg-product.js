@@ -72,7 +72,7 @@
       id: S.id, kind: S.kind, variant: v, occasion: S.occasion, glow: S.glow, headline: S.headline.trim(), subtitle: S.subtitle.trim(), photos,
       extraProps: Object.assign({ Occasion: occ.name, 'Glow colour': glow.name }, S.bg ? { Background: 'Background ' + S.bg } : {}),
       toDesign(withSamples) { // sample faces only ever fill EMPTY slots in the on-screen preview, never the print file
-        const faces = withSamples ? PTG.render.momentFaces(S.occasion) : [];
+        const faces = withSamples && !photos.some((p) => p.img) ? PTG.render.momentFaces(S.occasion) : []; // samples only until the customer adds a photo
         return { kind: S.kind, sizeLabel: S.size || v.title, occasion: S.occasion, headline: S.headline.trim(), subtitle: S.subtitle.trim(), glow: glow.hex, bg: S.bg,
           colorHex: PTG.colorHex(S.color), photos: photos.map((p, i) => (p.img ? { img: p.img, zoom: p.zoom, x: p.x, y: p.y } : (faces[i] ? { img: faces[i], zoom: 100, x: 0, y: 0 } : null))) };
       },
@@ -220,13 +220,13 @@
   function hitSlot(pt) {
     if (!lastArt) return -1;
     const { rect, aspect } = lastArt, u = { x: (pt.x - rect.x) / rect.w, y: (pt.y - rect.y) / rect.h };
-    const rects = PTG.render.slotRects(PTG.occasion(S.occasion).layout, aspect);
-    for (const i of PTG.render.hitOrder(PTG.occasion(S.occasion).layout)) { const r = rects[i]; if (!S.photos[i] || !S.photos[i].img) continue; /* empty slots don't catch taps */ if (u.x >= r.x && u.x <= r.x + r.w && u.y >= r.y && u.y <= r.y + r.h) return i; }
+    const act = PTG.render.activeSlots(S.photos), rects = PTG.render.slotRects(PTG.occasion(S.occasion).layout, aspect, act);
+    for (const i of PTG.render.hitOrder(PTG.occasion(S.occasion).layout, act)) { const r = rects[i]; if (!r || !S.photos[i] || !S.photos[i].img) continue; /* empty slots don't catch taps */ if (u.x >= r.x && u.x <= r.x + r.w && u.y >= r.y && u.y <= r.y + r.h) return i; }
     return -1;
   }
   function maxShift(slot, axis) {
     const p = S.photos[slot]; if (!p.img) return 0;
-    const aspect = PTG.render.aspectFor(S.kind, S.size), r = PTG.render.slotRects(PTG.occasion(S.occasion).layout, aspect)[slot];
+    const aspect = PTG.render.aspectFor(S.kind, S.size), r = PTG.render.slotRects(PTG.occasion(S.occasion).layout, aspect, PTG.render.activeSlots(S.photos))[slot];
     const rw = r.w, rh = r.h / aspect, iw = p.img.naturalWidth || p.img.width, ih = p.img.naturalHeight || p.img.height;
     const sc = Math.max(rw / iw, rh / ih) * (p.zoom / 100);
     return axis === 'x' ? Math.max(0, (iw * sc - rw) / 2) : Math.max(0, (ih * sc - rh) / 2);
@@ -320,8 +320,7 @@
       S.busy = false; pg.hidden = true; renderPrice();
       if (S.photos.some((p) => p.busy)) return err('Background removal is taking longer than usual. Please try again in a moment.');
     }
-    const miss = S.photos.slice(0, 5).findIndex((p) => !p.img);
-    if (miss >= 0) { S.slot = miss; renderSlots(); renderEditor(); $('[data-pdp-slots]').scrollIntoView({ behavior: 'smooth', block: 'center' }); return err('Please upload all 5 photos (photo #' + (miss + 1) + ' is missing).'); }
+    if (!S.photos.slice(0, 5).some((p) => p.img)) { S.slot = 0; renderSlots(); renderEditor(); $('[data-pdp-slots]').scrollIntoView({ behavior: 'smooth', block: 'center' }); return err('Please add at least 1 photo (you can add up to 5).'); }
     if (!S.headline.trim()) return err('Please add your top headline.');
     S.busy = true; renderPrice();
     const prog = $('[data-pdp-progress]'); prog.hidden = false; prog.textContent = 'Preparing your gift…'; prog.scrollIntoView({ behavior: 'smooth', block: 'center' });
