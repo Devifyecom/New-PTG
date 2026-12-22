@@ -349,7 +349,7 @@
     if (!assets.ready) {
       const a = (PTG.catalog && PTG.catalog.assets) || {};
       const jobs = Object.keys(a.mockups || {}).map((k) => loadImg(a.mockups[k]).then((i) => { assets.mock[k] = i; }));
-      (a.faces || []).slice(0, 6).forEach((u, n) => jobs.push(loadImg(u).then((i) => { assets.faces[n] = i; })));
+      (a.faces || []).slice(0, 12).forEach((u, n) => jobs.push(loadImg(u).then((i) => { assets.faces[n] = i; })));
       assets.ready = Promise.all(jobs).then(() => PTG.emit && PTG.emit('ptg:assets'));
     }
     return assets.ready;
@@ -491,7 +491,7 @@
   }
 
   /** Sample faces per Life Moment: baby moments show only the baby cards, friend/couple moments only the young-adult cards, the rest the full mix. */
-  const FACE_GROUPS = { baby: [1, 2, 4], young: [0, 3, 5] };
+  const FACE_GROUPS = { baby: [1, 2, 4], young: [6, 9, 7, 10, 8, 11] }; // young = girls and boys alternating (faces 7-12)
   const MOMENT_GROUP = { newborn: 'baby', 'kids-birthday': 'baby', maternity: 'baby', 'best-friend': 'young', anniversary: 'young', wedding: 'young', partner: 'young' };
   function momentFaces(occId) {
     const g = FACE_GROUPS[MOMENT_GROUP[occId]];
