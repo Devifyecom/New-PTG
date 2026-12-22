@@ -72,7 +72,7 @@
     get price() { return this.variant ? this.variant.price : 0; }
     get colorName() { return this.color || (this.variant && this.variant.title) || ''; }
     toDesign(withSamples) { // sample faces only fill EMPTY slots in the on-screen preview, never the print file
-      const faces = withSamples ? PTG.render.faces() : [];
+      const faces = withSamples ? PTG.render.momentFaces(this.occasion) : [];
       return {
         kind: this.kind, sizeLabel: this.size || (this.variant && this.variant.title), occasion: this.occasion,
         headline: this.headline, subtitle: this.subtitle, glow: PTG.glow(this.glow).hex, bg: this.bg, colorHex: PTG.colorHex(this.color),

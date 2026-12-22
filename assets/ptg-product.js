@@ -72,7 +72,7 @@
       id: S.id, kind: S.kind, variant: v, occasion: S.occasion, glow: S.glow, headline: S.headline.trim(), subtitle: S.subtitle.trim(), photos,
       extraProps: Object.assign({ Occasion: occ.name, 'Glow colour': glow.name }, S.bg ? { Background: 'Background ' + S.bg } : {}),
       toDesign(withSamples) { // sample faces only ever fill EMPTY slots in the on-screen preview, never the print file
-        const faces = withSamples ? PTG.render.faces() : [];
+        const faces = withSamples ? PTG.render.momentFaces(S.occasion) : [];
         return { kind: S.kind, sizeLabel: S.size || v.title, occasion: S.occasion, headline: S.headline.trim(), subtitle: S.subtitle.trim(), glow: glow.hex, bg: S.bg,
           colorHex: PTG.colorHex(S.color), photos: photos.map((p, i) => (p.img ? { img: p.img, zoom: p.zoom, x: p.x, y: p.y } : (faces[i] ? { img: faces[i], zoom: 100, x: 0, y: 0 } : null))) };
       },

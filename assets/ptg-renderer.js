@@ -490,12 +490,19 @@
     return fontsPromise;
   }
 
+  /** Sample faces per Life Moment: baby moments show only the baby cards, friend/couple moments only the young-adult cards, the rest the full mix. */
+  const FACE_GROUPS = { baby: [1, 2, 4], young: [0, 3, 5] };
+  const MOMENT_GROUP = { newborn: 'baby', 'kids-birthday': 'baby', maternity: 'baby', 'best-friend': 'young', anniversary: 'young', wedding: 'young', partner: 'young' };
+  function momentFaces(occId) {
+    const g = FACE_GROUPS[MOMENT_GROUP[occId]];
+    return [0, 1, 2, 3, 4, 5].map((i) => assets.faces[g ? g[i % g.length] : i] || null);
+  }
   /** Small preview of one Life Moment (its real headline, glow and layout, with the sample faces on the chosen template) for the moment buttons. */
   function momentThumb(occId, bg, px) {
     const occ = PTG.occasion(occId);
     return art({
       kind: 'tee', occasion: occ.id, headline: occ.headline, subtitle: occ.subtitle, glow: PTG.glow(occ.glow).hex, bg: bg || 1, colorHex: BLACK, sample: true,
-      photos: [0, 1, 2, 3, 4, 5].map((i) => (assets.faces[i] ? { img: assets.faces[i], zoom: 100, x: 0, y: 0 } : null)),
+      photos: momentFaces(occ.id).map((im) => (im ? { img: im, zoom: 100, x: 0, y: 0 } : null)),
     }, px || 200);
   }
   /** Fill every [data-mthumb] inside `root` with its moment's preview canvas. */
@@ -506,6 +513,6 @@
       c.setAttribute('aria-hidden', 'true'); el.replaceChildren(c);
     });
   }
-  PTG.render = { momentThumb, fillMomentThumbs, art, preview, mount, production, thumbnail, slotRects, hitOrder, hasHeart, slotCount, aspectFor, fontsReady, assetsReady, bgReady, faces: () => assets.faces, KINDS, BASE_W, BASE_H };
+  PTG.render = { momentFaces, momentThumb, fillMomentThumbs, art, preview, mount, production, thumbnail, slotRects, hitOrder, hasHeart, slotCount, aspectFor, fontsReady, assetsReady, bgReady, faces: () => assets.faces, KINDS, BASE_W, BASE_H };
   assetsReady();
 })();
