@@ -181,7 +181,7 @@
     if (pr.discount) { cmp.textContent = PTG.money(pr.subtotal); save.textContent = 'You save ' + PTG.money(pr.discount) + ' (' + pr.pct + '% off)'; }
     $('[data-pdp-ship]').textContent = pr.freeShip ? '✓ Free Express Shipping included' : 'Add ' + PTG.money(pr.shipGap) + ' for Free Express';
     $('[data-pdp-sticky-total]').textContent = PTG.money(pr.total);
-    const label = !v.available ? 'Sold out' : (S.busy ? 'Working…' : (S.bundle > 1 ? 'Add My ' + S.bundle + ' Custom Gifts To Bag' : 'Add My Custom Gift To Bag'));
+    const label = !v.available ? 'Sold out' : (S.busy ? 'Working…' : 'Customise');
     $('[data-pdp-addlabel]').textContent = label;
     $('[data-pdp-add]').disabled = S.busy || !v.available;
   }
@@ -315,9 +315,8 @@
   function renderCustom() {
     const st = $('[data-pdp-customstate]'), n = S.free.layers.length; if (!st) return;
     st.hidden = !n;
-    $('[data-pdp-customlabel]').textContent = S.freeOn ? 'Your own design is on the product (' + n + ' item' + (n === 1 ? '' : 's') + ').' : 'Your own design is saved (' + n + ' item' + (n === 1 ? '' : 's') + '), but a template is showing.';
+    $('[data-pdp-customlabel]').textContent = 'Your design is ready (' + n + ' item' + (n === 1 ? '' : 's') + ').';
     const hint = $('[data-pdp-hint]'); if (hint) { if (hint.dataset.base == null) hint.dataset.base = hint.textContent; hint.textContent = S.freeOn ? 'Tap Edit my design to move, resize or add things.' : hint.dataset.base; }
-    $('[data-pdp-customedit]').hidden = false; $('[data-pdp-customoff]').hidden = !S.freeOn; $('[data-pdp-customon]').hidden = S.freeOn;
   }
   function openDesigner() {
     if (!PTG.freeform || !PTG.render) return err('The designer is still loading. Please try again in a moment.');
@@ -325,6 +324,7 @@
     PTG.freeform.open({
       layers: S.free.layers, bg: S.free.bg, kind: S.kind, sizeLabel: S.size || v.title, occasion: S.occasion, glow: PTG.glow(S.glow).hex, colorHex: PTG.colorHex(S.color),
       cut: cutBlob, auto: autoOn,
+      onBag() { add(); },
       onDone(r) { S.free = { layers: r.layers, bg: r.bg }; S.freeOn = r.layers.length > 0; if (S.tab === 'photos') { S.tab = 'full'; renderTabs(); } renderCustom(); draw(); },
     });
   }
@@ -344,6 +344,7 @@
       S.busy = false; pg.hidden = true; renderPrice();
       if (S.photos.some((p) => p.busy)) return err('Background removal is taking longer than usual. Please try again in a moment.');
     }
+    if (!S.freeOn || !S.free.layers.length) return openDesigner();
     if (S.freeOn) {
       if (S.free.layers.some((l) => l.busy)) return err('Background removal is still running in the designer. Open it and wait a moment, then try again.');
       if (!S.free.layers.length) return err('Your custom design is empty. Tap Customise to add a photo or some text.');
@@ -360,10 +361,9 @@
   const fileInput = $('[data-pdp-file]');
   root.addEventListener('click', (e) => {
     const t = e.target.closest('button'); if (!t) return;
-    if (S.freeOn && (t.dataset.moment || t.dataset.slot != null || t.dataset.bg != null || t.dataset.glow || t.matches('[data-pdp-upload]'))) { S.freeOn = false; renderCustom(); } // using a template control means the customer wants the template again
     if (t.matches('[data-pdp-customise]') || t.matches('[data-pdp-customedit]')) return openDesigner();
-    if (t.matches('[data-pdp-customoff]')) { S.freeOn = false; renderCustom(); return draw(); }
-    if (t.matches('[data-pdp-customon]')) { S.freeOn = true; renderCustom(); return draw(); }
+    if (t.matches('[data-pdp-customadd]')) return add();
+    if (t.matches('[data-pdp-add]') || t.matches('[data-pdp-sticky-add]')) return openDesigner();
     if (t.dataset.kind) {
       if (t.dataset.kind === S.kind) return;
       const prev = S.color; S.kind = t.dataset.kind; const p = prod();
@@ -384,7 +384,6 @@
     else if (t.matches('[data-pdp-restore]')) restoreOriginal();
     else if (t.matches('[data-pdp-remove]')) removePhoto(S.slot);
     else if (t.matches('[data-pdp-resetall]')) { S.photos.forEach((p) => { p.zoom = 100; p.x = 0; p.y = 0; }); renderEditor(); draw(); }
-    else if (t.matches('[data-pdp-add]') || t.matches('[data-pdp-sticky-add]')) add();
   });
   fileInput.addEventListener('change', () => { takeFiles(fileInput.files); });
   root.addEventListener('change', (e) => { if (e.target.matches('[data-pdp-auto]')) { try { localStorage.setItem('ptg_auto_rb', e.target.checked ? '1' : '0'); } catch (err2) { /* blocked */ } } });

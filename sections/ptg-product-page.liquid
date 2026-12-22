@@ -52,7 +52,7 @@
           <p class="ptg-pdp__k">Your design, your way</p>
           <h2>Want to design it yourself?</h2>
           <small>Upload your own photos, we remove the background, then drag, resize, rotate and add text anywhere. Add as many or as few photos as you like.</small>
-          <div class="ptg-pdp__customstate" data-pdp-customstate hidden><b data-pdp-customlabel></b><button type="button" data-pdp-customedit>Edit my design</button><button type="button" data-pdp-customoff>Use a template instead</button><button type="button" data-pdp-customon hidden>Use my design</button></div>
+          <div class="ptg-pdp__customstate" data-pdp-customstate hidden><b data-pdp-customlabel></b><button type="button" data-pdp-customedit>Edit my design</button><button type="button" data-pdp-customadd>Add to bag</button></div>
           <button type="button" class="ptg-pdp__customcta" data-pdp-customise>Customise</button>
         </section>
 
@@ -67,6 +67,7 @@
           <div class="ptg-pdp__moments" data-pdp-moments></div>
         </section>
 
+        <div hidden data-pdp-legacy><!-- template-based photo/background/words controls: superseded by the Customise designer, kept hidden so the shared scripts keep working -->
         <section class="ptg-pdp__card">
           <div class="ptg-pdp__cardhead"><div><p class="ptg-pdp__k">Add 1 to 5 photos · your layout adapts</p><h2 class="ptg-pdp__h">Upload &amp; Adjust Each Photo</h2></div><button type="button" class="ptg-pdp__link" data-pdp-resetall>Reset Position</button></div>
           <div class="ptg-pdp__slots" data-pdp-slots></div>
@@ -105,6 +106,7 @@
             <label><span>Bottom Subtitle</span><input type="text" maxlength="28" data-pdp-bottom value="{{ section.settings.default_bottom | escape }}" autocomplete="off"><small data-pdp-botcount></small></label>
           </div>
         </section>
+        </div>
 
         <section class="ptg-pdp__card">
           <div data-pdp-sizestep>
@@ -117,7 +119,7 @@
             <div class="ptg-pdp__trow"><span>Total Price (AUD)</span><span data-pdp-ship></span></div>
             <div class="ptg-pdp__price"><s data-pdp-compare hidden></s><strong data-pdp-price></strong><em data-pdp-save hidden></em></div>
           </div>
-          <button type="button" class="ptg-pdp__cta" data-pdp-add><span data-pdp-addlabel>Add My Custom Gift To Bag</span></button>
+          <button type="button" class="ptg-pdp__cta" data-pdp-add><span data-pdp-addlabel>Customise</span></button>
           <p class="ptg-pdp__err" data-pdp-error role="alert" hidden></p>
           <p class="ptg-pdp__prog" data-pdp-progress role="status" hidden></p>
           <p class="ptg-pdp__note">{{ section.settings.dispatch_note | escape }}</p>
@@ -168,7 +170,7 @@
 
   <div class="ptg-pdp__sticky" data-pdp-sticky hidden>
     <div><small>{{ product_obj.title | escape }}</small><b data-pdp-sticky-total>{{ first_v.price | money }}</b></div>
-    <button type="button" data-pdp-sticky-add>Add to Cart</button>
+    <button type="button" data-pdp-sticky-add>Customise</button>
   </div>
 
   <script type="application/json" data-pdp-data>

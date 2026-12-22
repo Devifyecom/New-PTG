@@ -72,3 +72,7 @@ select.ptg-ff__font { position: static; border: 1px solid #d9d5ce; border-radius
 .ptg-pdp__customstate[hidden] { display: none; }
 .ptg-pdp__customstate b { flex: 1 1 100%; }
 .ptg-pdp__customstate button { border: 1px solid rgba(255, 255, 255, .45); background: transparent; color: #fff; border-radius: 9px; padding: 7px 12px; font-weight: 700; cursor: pointer; }
+
+.ptg-ff__acts { display: flex; gap: 8px; }
+.ptg-ff__save { border: 1px solid #d9d5ce; background: #fff; border-radius: 10px; padding: 0 16px; height: 40px; font-weight: 700; cursor: pointer; }
+@media (max-width: 480px) { .ptg-ff__bar b { display: none; } }

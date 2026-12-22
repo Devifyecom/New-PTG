@@ -23,7 +23,7 @@
     const el = document.createElement('div');
     el.className = 'ptg-ff'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Design it your way');
     el.innerHTML =
-      '<div class="ptg-ff__bar"><button type="button" class="ptg-ff__x" data-ff="close" aria-label="Close designer">✕</button><b>Design it your way</b><button type="button" class="ptg-ff__done" data-ff="done">Done</button></div>' +
+      '<div class="ptg-ff__bar"><button type="button" class="ptg-ff__x" data-ff="close" aria-label="Close designer">✕</button><b>Design it your way</b><span class="ptg-ff__acts"><button type="button" class="ptg-ff__save" data-ff="done">Save</button><button type="button" class="ptg-ff__done" data-ff="bag">Add to bag</button></span></div>' +
       '<div class="ptg-ff__body">' +
         '<div class="ptg-ff__stagewrap"><div class="ptg-ff__stage" style="aspect-ratio:' + aspect + '"><canvas data-ff-canvas></canvas>' +
           '<div class="ptg-ff__sel" data-ff-sel hidden><i data-h="rot" class="ptg-ff__h ptg-ff__h--rot" aria-label="Rotate"></i><i data-h="size" class="ptg-ff__h ptg-ff__h--size" aria-label="Resize"></i></div></div>' +
@@ -181,6 +181,11 @@
       else if (t.dataset.color && l) { l.color = t.dataset.color; touch(); renderCtl(); }
       else if (a === 'close') close(false);
       else if (a === 'done') close(true);
+      else if (a === 'bag') {
+        if (!layers.length) return say('Add a photo or some text first.');
+        if (layers.some((x) => x.busy)) return say('Please wait for the background removal to finish.');
+        close(true); if (o.onBag) o.onBag();
+      }
       else if (a === 'photo') { fileIn.value = ''; fileIn.click(); }
       else if (a === 'text') addText();
       else if (!l) return;
