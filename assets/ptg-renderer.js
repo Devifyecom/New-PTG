@@ -28,8 +28,8 @@
 
   /* ---------- collage layouts: [x,y,w,h] in collage-local units; heart = {cx,cy,s} ---------- */
   const LAYOUTS = {
-    /* hero = the reference cluster: big star in the middle, two faces behind it (top-left / top-right) and two in front (bottom-left / bottom-right). No heart. */
-    hero: { slots: [[0.25, 0.24, 0.5, 0.76], [0, 0.06, 0.34, 0.56], [0.63, 0.03, 0.37, 0.58], [0.02, 0.5, 0.34, 0.5], [0.63, 0.48, 0.37, 0.52], [0.335, -0.01, 0.33, 0.44]], order: [5, 1, 2, 0, 3, 4], cluster: true },
+    /* hero = the 5-face family pattern: two faces behind at the top (left / right), three in front along the bottom with the biggest in the middle. No heart. */
+    hero: { slots: [[0.27, 0.4, 0.46, 0.6], [0.03, 0, 0.4, 0.56], [0.57, 0, 0.4, 0.56], [0, 0.42, 0.36, 0.58], [0.64, 0.42, 0.36, 0.58]], order: [1, 2, 3, 4, 0], cluster: true },
     split: { slots: [[0, 0, 0.58, 0.64], [0.58, 0.2, 0.42, 0.44], [0, 0.64, 0.5, 0.36], [0.5, 0.64, 0.5, 0.36]], heart: { cx: 0.83, cy: 0.09, s: 0.24 } },
     mosaic: { slots: [[0.2, 0.18, 0.6, 0.54], [0, 0, 0.5, 0.26], [0.5, 0, 0.5, 0.26], [0, 0.72, 1, 0.28]], heart: { cx: 0.82, cy: 0.44, s: 0.26 } },
   };
@@ -44,7 +44,7 @@
     // so the faces keep their proportions and nothing runs into the headline or subtitle (units: xl from centre, y/h of artwork height).
     if (L.cluster && aspect > 1.05) {
       const c = aspect / 2, R = (xl, y, wh, hh) => ({ x: (c + xl) / aspect, y, w: wh / aspect, h: hh });
-      return [R(-0.21, 0.31, 0.42, 0.57), R(-0.55, 0.22, 0.39, 0.5), R(0.16, 0.2, 0.39, 0.5), R(-0.595, 0.44, 0.345, 0.44), R(0.25, 0.42, 0.345, 0.46), R(-0.14, 0.15, 0.28, 0.37)];
+      return [R(-0.2, 0.38, 0.4, 0.54), R(-0.56, 0.13, 0.37, 0.47), R(0.19, 0.13, 0.37, 0.47), R(-0.62, 0.45, 0.34, 0.45), R(0.28, 0.45, 0.34, 0.45)];
     }
     if (!L.heart) return rects;
     // heart is square in PIXELS: s is a fraction of collage width.
@@ -57,8 +57,8 @@
   /** Slot indexes from front to back (for hit-testing). */
   const hitOrder = (id) => (layoutOf(id).order || [1, 2, 3, 0, 4]).slice().reverse();
   const hasHeart = (id) => !!layoutOf(id).heart;
-  /** Number of photo slots the layout offers: 5 required, plus an optional 6th top photo on the cluster layout. */
-  const slotCount = (id) => (layoutOf(id).cluster ? 6 : 5);
+  /** Number of photo slots every layout offers: always 5. */
+  const slotCount = () => 5;
 
   /* ---------- helpers ---------- */
   function rr(ctx, x, y, w, h, r) {
@@ -502,11 +502,11 @@
     partner: [6, 10, 7, 9, 8, 11],
     grandparents: [7, 1, 10, 2, 6, 4],
     reunion: [13, 14, 12, 16, 15, 9],
-    family: [13, 12, 15, 14, 16, 12]
+    family: [15, 12, 13, 14, 16]
   };
   function momentFaces(occId) {
     const g = MOMENT_FACES[occId];
-    return [0, 1, 2, 3, 4, 5].map((i) => assets.faces[g ? g[i] : i] || null);
+    return [0, 1, 2, 3, 4].map((i) => assets.faces[g ? g[i] : i] || null);
   }
   /** Small preview of one Life Moment (its real headline, glow and layout, with the sample faces on the chosen template) for the moment buttons. */
   function momentThumb(occId, bg, px) {
