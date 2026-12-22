@@ -323,7 +323,7 @@
     const v = variant();
     PTG.freeform.open({
       layers: S.free.layers, bg: S.free.bg, kind: S.kind, sizeLabel: S.size || v.title, occasion: S.occasion, glow: PTG.glow(S.glow).hex, colorHex: PTG.colorHex(S.color),
-      cut: cutBlob, auto: autoOn,
+      productName: ({ tee: 'T-shirt', hoodie: 'hoodie', blanket: 'blanket', frame: 'wall art', towel: 'towel' })[S.kind] || 'product', cut: cutBlob, auto: autoOn,
       onBag() { add(); },
       onDone(r) { S.free = { layers: r.layers, bg: r.bg }; S.freeOn = r.layers.length > 0; if (S.tab === 'photos') { S.tab = 'full'; renderTabs(); } renderCustom(); draw(); },
     });

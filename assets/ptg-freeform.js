@@ -15,7 +15,7 @@
     if (document.querySelector('.ptg-ff')) return;
     const R = PTG.render, startBg = o.bg || 0;
     const layers = (o.layers || []).map((l) => Object.assign({}, l));
-    const st = { sel: layers.length ? layers.length - 1 : -1, bg: startBg, msg: '', dirty: false, raf: 0, uid: layers.reduce((m, l) => Math.max(m, l.id || 0), 0) };
+    const st = { view: 'edit', sel: layers.length ? layers.length - 1 : -1, bg: startBg, msg: '', dirty: false, raf: 0, uid: layers.reduce((m, l) => Math.max(m, l.id || 0), 0) };
     const bgs = (PTG.catalog && PTG.catalog.assets && PTG.catalog.assets.backgrounds) || [];
     const aspect = R.aspectFor(o.kind, o.sizeLabel);
     const prevFocus = document.activeElement, prevOverflow = document.documentElement.style.overflow;
@@ -25,11 +25,12 @@
     el.innerHTML =
       '<div class="ptg-ff__bar"><button type="button" class="ptg-ff__x" data-ff="close" aria-label="Close designer">✕</button><b>Design it your way</b><span class="ptg-ff__acts"><button type="button" class="ptg-ff__save" data-ff="done">Save</button><button type="button" class="ptg-ff__done" data-ff="bag">Add to bag</button></span></div>' +
       '<div class="ptg-ff__body">' +
-        '<div class="ptg-ff__stagewrap"><div class="ptg-ff__stage" style="aspect-ratio:' + aspect + '"><canvas data-ff-canvas></canvas>' +
+        '<div class="ptg-ff__stagewrap"><div class="ptg-ff__views" role="tablist"><button type="button" class="is-on" data-view="edit">Design area</button><button type="button" data-view="product">On the ' + (o.productName || 'product') + '</button><button type="button" data-view="close">Close-up print</button></div><div class="ptg-ff__stage" style="aspect-ratio:' + aspect + '"><canvas data-ff-canvas></canvas>' +
           '<div class="ptg-ff__sel" data-ff-sel hidden><i data-h="rot" class="ptg-ff__h ptg-ff__h--rot" aria-label="Rotate"></i><i data-h="size" class="ptg-ff__h ptg-ff__h--size" aria-label="Resize"></i></div></div>' +
+          '<div class="ptg-ff__pv" data-ff-pv hidden><canvas data-ff-pvcanvas width="1000" height="1125"></canvas></div>' +
           '<p class="ptg-ff__hint">Drag to move · corner dot to resize · top dot to rotate</p></div>' +
         '<div class="ptg-ff__panel">' +
-          '<div class="ptg-ff__add"><button type="button" class="ptg-ff__big" data-ff="photo">＋ Add photo</button><button type="button" class="ptg-ff__big ptg-ff__big--alt" data-ff="text">＋ Add text</button></div>' +
+          '<div class="ptg-ff__add"><button type="button" class="ptg-ff__big" data-ff="photo">＋ Add photo</button><button type="button" class="ptg-ff__big ptg-ff__big--alt" data-ff="text">＋ Add text</button><button type="button" class="ptg-ff__sample" data-ff="sample">Try a sample photo to see how it looks</button></div>' +
           '<p class="ptg-ff__msg" data-ff-msg role="status"></p>' +
           '<div data-ff-ctl></div>' +
           '<div class="ptg-ff__sec"><p class="ptg-ff__k">Layers</p><div class="ptg-ff__layers" data-ff-layers></div></div>' +
@@ -39,7 +40,7 @@
     document.body.appendChild(el);
     document.documentElement.style.overflow = 'hidden';
     const $ = (s) => el.querySelector(s);
-    const cv = $('[data-ff-canvas]'), selBox = $('[data-ff-sel]'), stage = $('.ptg-ff__stage'), fileIn = $('[data-ff-file]');
+    const pvCv = $('[data-ff-pvcanvas]'), pv = $('[data-ff-pv]'), cv = $('[data-ff-canvas]'), selBox = $('[data-ff-sel]'), stage = $('.ptg-ff__stage'), fileIn = $('[data-ff-file]');
     stage.style.background = o.colorHex || '#1c1b1a';
     const cur = () => layers[st.sel] || null;
     const say = (m) => { st.msg = m || ''; const e = $('[data-ff-msg]'); e.textContent = st.msg; e.hidden = !st.msg; };
@@ -51,13 +52,16 @@
       if (st.raf) return;
       st.raf = requestAnimationFrame(() => {
         st.raf = 0;
-        try { const a = R.art(design(), 900); cv.width = a.width; cv.height = a.height; cv.getContext('2d').drawImage(a, 0, 0); } catch (e) { console.error('PTG customise preview failed', e); }
+        try {
+          if (st.view === 'edit') { const a = R.art(design(), 900); cv.width = a.width; cv.height = a.height; cv.getContext('2d').drawImage(a, 0, 0); }
+          else R.preview(pvCv, Object.assign(design(), { sample: false }), st.view === 'close' ? 'close' : 'full');
+        } catch (e) { console.error('PTG customise preview failed', e); }
         placeSel();
       });
     }
     function placeSel() {
       const l = cur();
-      if (!l || !cv.width) { selBox.hidden = true; return; }
+      if (!l || !cv.width || st.view !== 'edit') { selBox.hidden = true; return; }
       const b = R.freeBox(l, cv.width, cv.height);
       selBox.hidden = false;
       Object.assign(selBox.style, { left: (b.cx / cv.width) * 100 + '%', top: (b.cy / cv.height) * 100 + '%', width: (b.w / cv.width) * 100 + '%', height: (b.h / cv.height) * 100 + '%', transform: 'translate(-50%,-50%) rotate(' + b.rot + 'deg)' });
@@ -133,6 +137,13 @@
       const f = l.originalFile; if (!f) return;
       try { const dec = await PTG.uploader.decode(f); if (l.objectUrl) URL.revokeObjectURL(l.objectUrl); Object.assign(l, { img: dec.img, objectUrl: dec.objectUrl, file: f, remoteUrl: null, originalFile: null }); touch(); refresh(); } catch (e) { say(e.message); }
     }
+    function addSample() {
+      if (nImg() >= MAX_IMAGES || layers.length >= MAX_LAYERS) return say('That’s the most we can fit — remove something to add more.');
+      const faces = (R.momentFaces ? R.momentFaces(o.occasion) : []).filter(Boolean), img = faces[0];
+      if (!img) return say('Samples are still loading — try again in a second.');
+      layers.push(mk({ k: 'img', img, objectUrl: img.src, name: 'Sample photo', sample: true, remoteUrl: null, originalFile: null, busy: false, flip: false, w: 0.6, x: 0.5, y: 0.5 }));
+      st.sel = layers.length - 1; say('This is only a sample — add your own photo to replace it.'); touch(); refresh();
+    }
     function addText() {
       if (layers.length >= MAX_LAYERS) return say('That’s the most we can fit — remove something to add more.');
       layers.push(mk({ k: 'text', text: 'YOUR TEXT', size: 0.11, color: '#ffffff', font: 'display', outline: true, y: 0.14 + (layers.filter((x) => x.k === 'text').length % 4) * 0.2 }));
@@ -179,10 +190,16 @@
       if (t.dataset.pick != null) { st.sel = +t.dataset.pick; refresh(); }
       else if (t.dataset.bg != null) { st.bg = +t.dataset.bg; st.dirty = true; R.bgReady({ bg: st.bg }).then(redraw); refresh(); }
       else if (t.dataset.color && l) { l.color = t.dataset.color; touch(); renderCtl(); }
+      else if (t.dataset.view) {
+        st.view = t.dataset.view; el.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('is-on', b === t));
+        stage.hidden = st.view !== 'edit'; pv.hidden = st.view === 'edit'; el.querySelector('.ptg-ff__hint').hidden = st.view !== 'edit'; redraw();
+      }
+      else if (a === 'sample') addSample();
       else if (a === 'close') close(false);
       else if (a === 'done') close(true);
       else if (a === 'bag') {
         if (!layers.length) return say('Add a photo or some text first.');
+        if (layers.some((x) => x.sample)) return say('Please delete the sample photo and add your own before adding to the bag.');
         if (layers.some((x) => x.busy)) return say('Please wait for the background removal to finish.');
         close(true); if (o.onBag) o.onBag();
       }

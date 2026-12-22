@@ -48,14 +48,6 @@
           <p class="ptg-pdp__rating"><span aria-hidden="true">★★★★★</span> <b>{{ section.settings.rating | escape }}/5</b> <a href="#ptg-pdp-reviews-{{ section.id }}">({{ section.settings.review_count | escape }} verified reviews)</a></p>
         </div>
 
-        <section class="ptg-pdp__custom" data-pdp-custom>
-          <p class="ptg-pdp__k">Your design, your way</p>
-          <h2>Want to design it yourself?</h2>
-          <small>Upload your own photos, we remove the background, then drag, resize, rotate and add text anywhere. Add as many or as few photos as you like.</small>
-          <div class="ptg-pdp__customstate" data-pdp-customstate hidden><b data-pdp-customlabel></b><button type="button" data-pdp-customedit>Edit my design</button><button type="button" data-pdp-customadd>Add to bag</button></div>
-          <button type="button" class="ptg-pdp__customcta" data-pdp-customise>Customise</button>
-        </section>
-
         <section class="ptg-pdp__card" data-pdp-prodstep>
           <p class="ptg-pdp__k">Step 1 · Choose your keepsake</p>
           <h2 class="ptg-pdp__h">Pick a Product</h2>
@@ -119,6 +111,7 @@
             <div class="ptg-pdp__trow"><span>Total Price (AUD)</span><span data-pdp-ship></span></div>
             <div class="ptg-pdp__price"><s data-pdp-compare hidden></s><strong data-pdp-price></strong><em data-pdp-save hidden></em></div>
           </div>
+                    <div class="ptg-pdp__customstate ptg-pdp__customstate--lt" data-pdp-customstate hidden><b data-pdp-customlabel></b><button type="button" data-pdp-customedit>Edit my design</button><button type="button" data-pdp-customadd>Add to bag</button></div>
           <button type="button" class="ptg-pdp__cta" data-pdp-add><span data-pdp-addlabel>Customise</span></button>
           <p class="ptg-pdp__err" data-pdp-error role="alert" hidden></p>
           <p class="ptg-pdp__prog" data-pdp-progress role="status" hidden></p>
