@@ -349,7 +349,7 @@
     if (!assets.ready) {
       const a = (PTG.catalog && PTG.catalog.assets) || {};
       const jobs = Object.keys(a.mockups || {}).map((k) => loadImg(a.mockups[k]).then((i) => { assets.mock[k] = i; }));
-      (a.faces || []).slice(0, 12).forEach((u, n) => jobs.push(loadImg(u).then((i) => { assets.faces[n] = i; })));
+      (a.faces || []).slice(0, 17).forEach((u, n) => jobs.push(loadImg(u).then((i) => { assets.faces[n] = i; })));
       assets.ready = Promise.all(jobs).then(() => PTG.emit && PTG.emit('ptg:assets'));
     }
     return assets.ready;
@@ -490,7 +490,7 @@
     return fontsPromise;
   }
 
-  /** Sample faces per Life Moment (indexes into catalog assets.faces: 0-5 original cards, 1/2/4 = babies, 6-11 = young adults, 6-8 women, 9-11 men). Slot 0 is the big centre face.
+  /** Sample faces per Life Moment (indexes into catalog assets.faces: 0-5 original cards, 1/2/4 = babies, 6-11 = young adults, 6-8 women, 9-11 men, 12-16 the Millers family: dad, mum, boy, baby, girl). Slot 0 is the big centre face.
    *  Pets and anything unlisted use the original six until pet / elder cards exist. */
   const MOMENT_FACES = {
     newborn: [1, 2, 4, 1, 2, 4],
@@ -501,8 +501,8 @@
     wedding: [7, 9, 8, 11, 6, 10],
     partner: [6, 10, 7, 9, 8, 11],
     grandparents: [7, 1, 10, 2, 6, 4],
-    reunion: [10, 1, 7, 9, 4, 8],
-    family: [9, 7, 2, 10, 1, 8]
+    reunion: [13, 14, 12, 16, 15, 9],
+    family: [13, 12, 15, 14, 16, 12]
   };
   function momentFaces(occId) {
     const g = MOMENT_FACES[occId];
