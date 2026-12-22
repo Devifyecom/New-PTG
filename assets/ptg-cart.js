@@ -36,6 +36,7 @@
     const cfg = g.toConfig();
     props._config = await PTG.uploader.upload(new Blob([JSON.stringify(cfg)], { type: 'application/json' }), 'config', g.id, 'design.json');
     props._adjust = JSON.stringify(cfg.photos.map((p) => [p.zoom, p.x, p.y]));
+    props['Design preview'] = props._preview; // visible at checkout + in emails/orders, where Shopify shows the product's stock image instead of the customer's design
     return props;
   }
 
