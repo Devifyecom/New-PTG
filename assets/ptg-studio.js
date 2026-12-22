@@ -11,6 +11,8 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const CAT = PTG.catalog;
   const STORE_KEY = 'ptg-studio-v1';
+  const BGS = () => (PTG.catalog && PTG.catalog.assets && PTG.catalog.assets.backgrounds) || [];
+  const bgOk = (n) => Number.isInteger(+n) && +n >= 1 && +n <= BGS().length;
 
   const kinds = PTG.kinds();
   if (!kinds.length) {
@@ -56,6 +58,7 @@
       this.headline = o.headline != null ? o.headline : occ.headline;
       this.subtitle = o.subtitle != null ? o.subtitle : occ.subtitle;
       this.glow = o.glow || occ.glow;
+      this.bg = bgOk(o.bg) ? +o.bg : 0;
       this.photos = [0, 1, 2, 3, 4, 5].map(() => emptyPhoto());
     }
     get product() { return productOf(this.kind); }
@@ -72,14 +75,14 @@
       const faces = withSamples ? PTG.render.faces() : [];
       return {
         kind: this.kind, sizeLabel: this.size || (this.variant && this.variant.title), occasion: this.occasion,
-        headline: this.headline, subtitle: this.subtitle, glow: PTG.glow(this.glow).hex, colorHex: PTG.colorHex(this.color),
+        headline: this.headline, subtitle: this.subtitle, glow: PTG.glow(this.glow).hex, bg: this.bg, colorHex: PTG.colorHex(this.color),
         photos: this.photos.map((p, i) => (p.img ? { img: p.img, zoom: p.zoom, x: p.x, y: p.y } : (faces[i] ? { img: faces[i], zoom: 100, x: 0, y: 0 } : null))),
       };
     }
     toConfig() {
       return {
         version: 1, designId: this.id, product: { handle: this.product.handle, variantId: this.variant.id, color: this.color, size: this.size },
-        occasion: this.occasion, headline: this.headline, subtitle: this.subtitle, glow: PTG.glow(this.glow).hex,
+        occasion: this.occasion, headline: this.headline, subtitle: this.subtitle, glow: PTG.glow(this.glow).hex, background: this.bg || null,
         printAspect: PTG.render.aspectFor(this.kind, this.size), createdAt: new Date().toISOString(),
         photos: this.photos.map((p, i) => ({ slot: i + 1, url: p.remoteUrl, name: p.name, zoom: p.zoom, x: p.x, y: p.y })),
       };
@@ -94,7 +97,7 @@
   function ensureGifts(n) {
     while (S.gifts.length < n) {
       const src = S.gifts[S.active] || S.gifts[0];
-      const g = new Gift({ kind: src.kind, color: src.color, size: src.size, occasion: src.occasion, headline: src.headline, subtitle: src.subtitle, glow: src.glow });
+      const g = new Gift({ kind: src.kind, color: src.color, size: src.size, occasion: src.occasion, headline: src.headline, subtitle: src.subtitle, glow: src.glow, bg: src.bg });
       S.gifts.push(g);
     }
   }
@@ -104,7 +107,7 @@
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
         v: 1, bundle: S.bundle, active: S.active,
-        gifts: S.gifts.map((g) => ({ id: g.id, kind: g.kind, color: g.color, size: g.size, occasion: g.occasion, headline: g.headline, subtitle: g.subtitle, glow: g.glow,
+        gifts: S.gifts.map((g) => ({ id: g.id, kind: g.kind, color: g.color, size: g.size, occasion: g.occasion, headline: g.headline, subtitle: g.subtitle, glow: g.glow, bg: g.bg,
           photos: g.photos.map((p) => ({ remoteUrl: p.remoteUrl, name: p.name, zoom: p.zoom, x: p.x, y: p.y })) })),
       }));
     } catch (e) { /* storage unavailable */ }
@@ -177,6 +180,13 @@
     });
     $('[data-ptg-glow]').innerHTML = PTG.GLOWS.map((c) =>
       '<button type="button" role="radio" aria-checked="' + (g.glow === c.id) + '" aria-label="' + c.name + '" class="ptg-sw' + (g.glow === c.id ? ' is-active' : '') + '" style="--sw:' + c.hex + '" data-glow="' + c.id + '"></button>').join('');
+    renderBgs();
+  }
+  function renderBgs() {
+    const el = $('[data-ptg-bgs]'); if (!el) return;
+    const g = cur(), list = BGS();
+    el.innerHTML = '<button type="button" role="radio" aria-checked="' + (!g.bg) + '" class="ptg-bgopt ptg-bgopt--none' + (!g.bg ? ' is-active' : '') + '" data-bg="0">None</button>' +
+      list.map((b, i) => '<button type="button" role="radio" aria-checked="' + (g.bg === i + 1) + '" aria-label="Background ' + (i + 1) + '" class="ptg-bgopt' + (g.bg === i + 1 ? ' is-active' : '') + '" data-bg="' + (i + 1) + '"><img src="' + b.thumb + '" alt="" width="64" height="64" loading="lazy"></button>').join('');
   }
   function renderOptions() {
     const g = cur(), p = g.product;
@@ -320,6 +330,7 @@
   const canvas = $('[data-ptg-canvas]');
   canvas.width = 1200; canvas.height = 1350;
   let lastArt = null, raf = 0;
+  document.addEventListener('ptg:assets', () => { if (typeof draw === 'function') draw(); });
   function draw() {
     if (S.tab === 'photos' || raf) return;
     raf = requestAnimationFrame(() => {
@@ -437,6 +448,7 @@
     else if (t.hasAttribute('data-ptg-remove')) removePhoto(g, S.slot);
     else if (t.hasAttribute('data-ptg-reset')) { const p = g.photos[S.slot]; p.zoom = 100; p.x = 0; p.y = 0; renderEditor(); draw(); save(); }
     else if (t.dataset.glow) { g.glow = t.dataset.glow; renderText(); draw(); save(); }
+    else if (t.dataset.bg != null) { g.bg = bgOk(t.dataset.bg) ? +t.dataset.bg : 0; renderBgs(); draw(); save(); }
     else if (t.dataset.color) { g.color = t.dataset.color; fixSize(g); renderAll(); }
     else if (t.dataset.size) { g.size = t.dataset.size; fixColor(g); renderAll(); }
     else if (t.dataset.bundle) setBundle(+t.dataset.bundle);
@@ -473,7 +485,7 @@
   function setBundle(n) { S.bundle = n; ensureGifts(n); S.active = Math.min(S.active, n - 1); renderAll(); }
   function copyStyle() {
     const s = cur();
-    visible().forEach((g) => { if (g === s) return; g.kind = s.kind; g.color = s.color; g.size = s.size; g.occasion = s.occasion; g.headline = s.headline; g.subtitle = s.subtitle; g.glow = s.glow; });
+    visible().forEach((g) => { if (g === s) return; g.kind = s.kind; g.color = s.color; g.size = s.size; g.occasion = s.occasion; g.headline = s.headline; g.subtitle = s.subtitle; g.glow = s.glow; g.bg = s.bg; });
     renderAll();
   }
 

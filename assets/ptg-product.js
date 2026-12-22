@@ -50,7 +50,7 @@
   const startOcc = PTG.occasion(PTG.OCCASIONS.some((o) => o.id === momentParam) ? momentParam : 'best-friend');
   const S = {
     kind: kindOfPage, color: null, size: null, occasion: startOcc.id,
-    headline: (!momentParam && $('[data-pdp-top]').value) || startOcc.headline, subtitle: (!momentParam && $('[data-pdp-bottom]').value) || startOcc.subtitle, glow: startOcc.glow,
+    headline: (!momentParam && $('[data-pdp-top]').value) || startOcc.headline, subtitle: (!momentParam && $('[data-pdp-bottom]').value) || startOcc.subtitle, glow: startOcc.glow, bg: 0,
     tab: 'full', slot: 0, bundle: 1, busy: false, id: PTG.uid(), gal: 0,
     photos: [0, 1, 2, 3, 4, 5].map(emptyPhoto),
   };
@@ -70,15 +70,15 @@
     const v = variant(), occ = PTG.occasion(S.occasion), glow = PTG.glow(S.glow), photos = S.photos;
     return {
       id: S.id, kind: S.kind, variant: v, occasion: S.occasion, glow: S.glow, headline: S.headline.trim(), subtitle: S.subtitle.trim(), photos,
-      extraProps: { Occasion: occ.name, 'Glow colour': glow.name },
+      extraProps: Object.assign({ Occasion: occ.name, 'Glow colour': glow.name }, S.bg ? { Background: 'Background ' + S.bg } : {}),
       toDesign(withSamples) { // sample faces only ever fill EMPTY slots in the on-screen preview, never the print file
         const faces = withSamples ? PTG.render.faces() : [];
-        return { kind: S.kind, sizeLabel: S.size || v.title, occasion: S.occasion, headline: S.headline.trim(), subtitle: S.subtitle.trim(), glow: glow.hex,
+        return { kind: S.kind, sizeLabel: S.size || v.title, occasion: S.occasion, headline: S.headline.trim(), subtitle: S.subtitle.trim(), glow: glow.hex, bg: S.bg,
           colorHex: PTG.colorHex(S.color), photos: photos.map((p, i) => (p.img ? { img: p.img, zoom: p.zoom, x: p.x, y: p.y } : (faces[i] ? { img: faces[i], zoom: 100, x: 0, y: 0 } : null))) };
       },
       toConfig() {
         return { version: 1, designId: S.id, product: { handle: prod().handle, variantId: v.id, color: S.color, size: S.size }, occasion: S.occasion,
-          headline: S.headline.trim(), subtitle: S.subtitle.trim(), glow: glow.hex, printAspect: PTG.render.aspectFor(S.kind, S.size), createdAt: new Date().toISOString(),
+          headline: S.headline.trim(), subtitle: S.subtitle.trim(), glow: glow.hex, background: S.bg || null, printAspect: PTG.render.aspectFor(S.kind, S.size), createdAt: new Date().toISOString(),
           photos: photos.map((p, i) => ({ slot: i + 1, url: p.remoteUrl, name: p.name, zoom: p.zoom, x: p.x, y: p.y })) };
       },
     };
@@ -150,6 +150,13 @@
     $('[data-pdp-botcount]').textContent = S.subtitle.length + '/' + inB.maxLength;
     $('[data-pdp-glow]').innerHTML = PTG.GLOWS.map((c) =>
       '<button type="button" role="radio" aria-checked="' + (c.id === S.glow) + '" aria-label="' + c.name + '" class="ptg-pdp__glow' + (c.id === S.glow ? ' is-on' : '') + '" style="--sw:' + c.hex + '" data-glow="' + c.id + '"></button>').join('');
+    renderBgs();
+  }
+  function renderBgs() {
+    const el = $('[data-pdp-bgs]'); if (!el) return;
+    const list = (PTG.catalog.assets && PTG.catalog.assets.backgrounds) || [];
+    el.innerHTML = '<button type="button" role="radio" aria-checked="' + (!S.bg) + '" class="ptg-bgopt ptg-bgopt--none' + (!S.bg ? ' is-active' : '') + '" data-bg="0">None</button>' +
+      list.map((b, i) => '<button type="button" role="radio" aria-checked="' + (S.bg === i + 1) + '" aria-label="Background ' + (i + 1) + '" class="ptg-bgopt' + (S.bg === i + 1 ? ' is-active' : '') + '" data-bg="' + (i + 1) + '"><img src="' + b.thumb + '" alt="" width="64" height="64" loading="lazy"></button>').join('');
   }
   function renderBundles() {
     $('[data-pdp-bundles]').innerHTML = BUNDLES.map(([n, label]) => {
@@ -192,6 +199,7 @@
   /* ---------- preview + drag to reposition ---------- */
   const canvas = $('[data-pdp-canvas]');
   let lastArt = null, raf = 0;
+  document.addEventListener('ptg:assets', () => draw());
   function draw() {
     if (S.tab === 'photos' || raf || !PTG.render) return;
     raf = requestAnimationFrame(() => {
@@ -329,6 +337,7 @@
     else if (t.dataset.color != null) { S.color = t.dataset.color; fixSize(); renderAll(); }
     else if (t.dataset.size != null) { S.size = t.dataset.size; fixColor(); renderAll(); }
     else if (t.dataset.glow) { S.glow = t.dataset.glow; renderText(); draw(); }
+    else if (t.dataset.bg != null) { const n = +t.dataset.bg; S.bg = n >= 0 && n <= ((PTG.catalog.assets.backgrounds || []).length) ? n : 0; renderBgs(); draw(); }
     else if (t.dataset.bundle) { S.bundle = +t.dataset.bundle; renderBundles(); renderPrice(); }
     else if (t.dataset.pdpTab) { S.tab = t.dataset.pdpTab; $('.ptg-pdp__stage').classList.toggle('is-static', S.tab === 'box'); renderTabs(); draw(); }
     else if (t.dataset.gal != null) { S.gal = +t.dataset.gal; renderGallery(); }

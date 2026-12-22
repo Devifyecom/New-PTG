@@ -162,6 +162,13 @@
     const rg = ctx.createRadialGradient(W * 0.5, H * 0.45, W * 0.1, W * 0.5, H * 0.45, W * 0.8);
     rg.addColorStop(0, glow + '40'); rg.addColorStop(1, glow + '00');
     ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    // optional customer-chosen backdrop art (cover-fit, centred), drawn behind the collage
+    const bgImg = design.bg ? bgImage(design.bg) : null;
+    if (bgImg) {
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+      const k = Math.max(W / bgImg.width, H / bgImg.height);
+      ctx.drawImage(bgImg, (W - bgImg.width * k) / 2, (H - bgImg.height * k) / 2, bgImg.width * k, bgImg.height * k);
+    }
 
     // collage layer
     const layer = document.createElement('canvas'); layer.width = W; layer.height = H;
@@ -322,7 +329,16 @@
   const BLACK = '#1c1b1a', MK = 800 / 900, MOY = 50; // photo is drawn 800x800 centred in the 800x900 design space
   // print areas in photo pixels
   const PHOTO_AREA = { tee: { x: 290, y: 228, w: 330 }, hoodie: { x: 319, y: 282, w: 262 }, blanket: { cx: 450, cy: 437, w: 555, maxH: 740 }, frame: { x: 143, y: 205, w: 614, h: 490 } };
-  const assets = { mock: {}, faces: [null, null, null, null, null], ready: null };
+  const assets = { mock: {}, faces: [null, null, null, null, null], ready: null, bg: {} };
+  /** Backdrop art n (1-based, from catalog assets.backgrounds). Loads on first use; returns the image once ready, else null (a redraw is triggered when it arrives). */
+  function bgImage(n) {
+    const list = (PTG.catalog && PTG.catalog.assets && PTG.catalog.assets.backgrounds) || [];
+    const e = list[n - 1]; if (!e) return null;
+    let s = assets.bg[n];
+    if (!s) { s = assets.bg[n] = { img: null, p: loadImg(e.full).then((i) => { s.img = i; if (i && PTG.emit) PTG.emit('ptg:assets'); return i; }) }; }
+    return s.img;
+  }
+  function bgReady(design) { bgImage(design.bg || 0); const s = design.bg && assets.bg[design.bg]; return s ? s.p : Promise.resolve(); }
   function loadImg(url) {
     return new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = url; });
   }
@@ -422,7 +438,7 @@
 
   /** High-resolution production artwork (PNG blob). Falls back to a smaller size if the device can't allocate it. */
   async function production(design) {
-    await fontsReady();
+    await fontsReady(); await bgReady(design);
     const base = (KINDS[design.kind] || KINDS.tee).prodWidthPx;
     for (const w of [base, Math.round(base * 0.67), Math.round(base * 0.45)]) {
       try {
@@ -434,7 +450,7 @@
     throw new Error('This device could not generate the print file. Please try a desktop browser.');
   }
   async function thumbnail(design, w) {
-    await fontsReady(); await assetsReady();
+    await fontsReady(); await assetsReady(); await bgReady(design);
     const c = document.createElement('canvas'); c.width = w || 600; c.height = Math.round((w || 600) * 1.1);
     preview(c, Object.assign({}, design, { sample: false }), 'full');
     return new Promise((res) => c.toBlob(res, 'image/jpeg', 0.86));
@@ -451,6 +467,6 @@
     return fontsPromise;
   }
 
-  PTG.render = { art, preview, mount, production, thumbnail, slotRects, hitOrder, hasHeart, slotCount, aspectFor, fontsReady, assetsReady, faces: () => assets.faces, KINDS, BASE_W, BASE_H };
+  PTG.render = { art, preview, mount, production, thumbnail, slotRects, hitOrder, hasHeart, slotCount, aspectFor, fontsReady, assetsReady, bgReady, faces: () => assets.faces, KINDS, BASE_W, BASE_H };
   assetsReady();
 })();

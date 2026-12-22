@@ -50,7 +50,7 @@
         Headline: g.headline,
         Subtitle: g.subtitle,
         'Glow colour': PTG.glow(g.glow).name,
-      }, hidden, {
+      }, g.bg ? { Background: 'Background ' + g.bg } : {}, hidden, {
         _design_id: g.id,
         _gift_no: (i + 1) + '/' + n,
         _bundle: n + '-gifts-' + pct + 'pct',

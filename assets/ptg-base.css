@@ -220,3 +220,11 @@ html { scroll-padding-top: 90px; }
 
 .ptg-ocard__body .ptg-btn { padding-inline: 10px; font-size: 14px; white-space: nowrap; }
 .ptg-mock--photo { object-fit: cover; border-radius: 18px; background: #f3f1ed; }
+
+/* Choose a background: thumbnail picker (Studio + product page) */
+.ptg-bgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; margin-top: 12px; }
+.ptg-bgopt { position: relative; aspect-ratio: 1; padding: 0; border: 2px solid rgba(0, 0, 0, .15); border-radius: 10px; overflow: hidden; background: #111; cursor: pointer; }
+.ptg-bgopt img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ptg-bgopt--none { background: #f4efe9; color: #333; font: 700 12px/1 "Plus Jakarta Sans", sans-serif; }
+.ptg-bgopt.is-active { border-color: #1c1b1a; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1c1b1a; }
+.ptg-bgopt:focus-visible { outline: 3px solid #1b6ef3; outline-offset: 2px; }
