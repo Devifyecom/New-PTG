@@ -133,7 +133,8 @@
   /* ---------------- rendering: controls ---------------- */
   function renderMoments() {
     $('[data-ptg-moment-buttons]').innerHTML = PTG.OCCASIONS.map((o, i) =>
-      '<button type="button" class="ptg-mbtn' + (cur().occasion === o.id ? ' is-active' : '') + '" data-moment="' + o.id + '" aria-pressed="' + (cur().occasion === o.id) + '">' + (i + 1) + '. ' + esc(o.name) + '</button>').join('');
+      '<button type="button" class="ptg-mbtn' + (cur().occasion === o.id ? ' is-active' : '') + '" data-moment="' + o.id + '" aria-pressed="' + (cur().occasion === o.id) + '"><span class="ptg-mthumb" data-mthumb="' + o.id + '"></span><span class="ptg-mname">' + (i + 1) + '. ' + esc(o.name) + '</span></button>').join('');
+    PTG.render.fillMomentThumbs($('[data-ptg-moment-buttons]'), cur().bg);
   }
   function photoThumb(p) { return p.objectUrl || p.remoteUrl; }
   function renderSlots() {
@@ -329,7 +330,7 @@
   const canvas = $('[data-ptg-canvas]');
   canvas.width = 1200; canvas.height = 1350;
   let lastArt = null, raf = 0;
-  document.addEventListener('ptg:assets', () => { if (typeof draw === 'function') draw(); });
+  document.addEventListener('ptg:assets', () => { PTG.render.fillMomentThumbs($('[data-ptg-moment-buttons]'), cur().bg); if (typeof draw === 'function') draw(); });
   function draw() {
     if (S.tab === 'photos' || raf) return;
     raf = requestAnimationFrame(() => {
@@ -340,7 +341,7 @@
       } catch (e) { console.error('PTG preview failed', e); }
     });
   }
-  Promise.all([PTG.render.fontsReady(), PTG.render.assetsReady()]).then(draw);
+  Promise.all([PTG.render.fontsReady(), PTG.render.assetsReady()]).then(() => { PTG.render.fillMomentThumbs($('[data-ptg-moment-buttons]'), cur().bg); draw(); });
 
   /* drag a photo directly on the preview */
   let drag = null;
@@ -447,7 +448,7 @@
     else if (t.hasAttribute('data-ptg-remove')) removePhoto(g, S.slot);
     else if (t.hasAttribute('data-ptg-reset')) { const p = g.photos[S.slot]; p.zoom = 100; p.x = 0; p.y = 0; renderEditor(); draw(); save(); }
     else if (t.dataset.glow) { g.glow = t.dataset.glow; renderText(); draw(); save(); }
-    else if (t.dataset.bg != null) { g.bg = bgOk(t.dataset.bg) ? +t.dataset.bg : g.bg; renderBgs(); draw(); save(); }
+    else if (t.dataset.bg != null) { g.bg = bgOk(t.dataset.bg) ? +t.dataset.bg : g.bg; renderBgs(); PTG.render.fillMomentThumbs($('[data-ptg-moment-buttons]'), g.bg); draw(); save(); }
     else if (t.dataset.color) { g.color = t.dataset.color; fixSize(g); renderAll(); }
     else if (t.dataset.size) { g.size = t.dataset.size; fixColor(g); renderAll(); }
     else if (t.dataset.bundle) setBundle(+t.dataset.bundle);

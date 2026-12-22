@@ -490,6 +490,22 @@
     return fontsPromise;
   }
 
-  PTG.render = { art, preview, mount, production, thumbnail, slotRects, hitOrder, hasHeart, slotCount, aspectFor, fontsReady, assetsReady, bgReady, faces: () => assets.faces, KINDS, BASE_W, BASE_H };
+  /** Small preview of one Life Moment (its real headline, glow and layout, with the sample faces on the chosen template) for the moment buttons. */
+  function momentThumb(occId, bg, px) {
+    const occ = PTG.occasion(occId);
+    return art({
+      kind: 'tee', occasion: occ.id, headline: occ.headline, subtitle: occ.subtitle, glow: PTG.glow(occ.glow).hex, bg: bg || 1, colorHex: BLACK, sample: true,
+      photos: [0, 1, 2, 3, 4, 5].map((i) => (assets.faces[i] ? { img: assets.faces[i], zoom: 100, x: 0, y: 0 } : null)),
+    }, px || 200);
+  }
+  /** Fill every [data-mthumb] inside `root` with its moment's preview canvas. */
+  function fillMomentThumbs(root, bg) {
+    if (!root) return;
+    root.querySelectorAll('[data-mthumb]').forEach((el) => {
+      const c = momentThumb(el.dataset.mthumb, bg, 200);
+      c.setAttribute('aria-hidden', 'true'); el.replaceChildren(c);
+    });
+  }
+  PTG.render = { momentThumb, fillMomentThumbs, art, preview, mount, production, thumbnail, slotRects, hitOrder, hasHeart, slotCount, aspectFor, fontsReady, assetsReady, bgReady, faces: () => assets.faces, KINDS, BASE_W, BASE_H };
   assetsReady();
 })();

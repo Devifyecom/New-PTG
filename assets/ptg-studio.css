@@ -121,3 +121,9 @@
   .ptg-slot__n { top: 2px; left: 2px; font-size: 9px; padding: 1px 5px; }
   .ptg-slot.has-sample .ptg-slot__plus { right: 2px; bottom: 2px; width: 16px; height: 16px; font-size: 12px; }
 }
+
+/* Life Moments: each option shows a preview of that moment */
+.ptg-mbtn { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
+.ptg-mbtn .ptg-mthumb { flex: 0 0 auto; width: 56px; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #17110e; }
+.ptg-mbtn .ptg-mthumb canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ptg-mbtn .ptg-mname { min-width: 0; line-height: 1.25; }

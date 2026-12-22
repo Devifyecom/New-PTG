@@ -100,7 +100,8 @@
   }
   function renderMoments() {
     $('[data-pdp-moments]').innerHTML = PTG.OCCASIONS.map((o, i) =>
-      '<button type="button" class="ptg-pdp__moment' + (o.id === S.occasion ? ' is-on' : '') + '" data-moment="' + o.id + '" aria-pressed="' + (o.id === S.occasion) + '">' + (i + 1) + '. ' + esc(o.name) + '</button>').join('');
+      '<button type="button" class="ptg-pdp__moment' + (o.id === S.occasion ? ' is-on' : '') + '" data-moment="' + o.id + '" aria-pressed="' + (o.id === S.occasion) + '"><span class="ptg-mthumb" data-mthumb="' + o.id + '"></span><span class="ptg-mname">' + (i + 1) + '. ' + esc(o.name) + '</span></button>').join('');
+    PTG.render.fillMomentThumbs($('[data-pdp-moments]'), S.bg);
   }
   function renderColors() {
     const p = prod(), colors = colorsOf(p);
@@ -198,7 +199,7 @@
   /* ---------- preview + drag to reposition ---------- */
   const canvas = $('[data-pdp-canvas]');
   let lastArt = null, raf = 0;
-  document.addEventListener('ptg:assets', () => draw());
+  document.addEventListener('ptg:assets', () => { PTG.render.fillMomentThumbs($('[data-pdp-moments]'), S.bg); draw(); });
   function draw() {
     if (S.tab === 'photos' || raf || !PTG.render) return;
     raf = requestAnimationFrame(() => {
@@ -342,7 +343,7 @@
     else if (t.dataset.color != null) { S.color = t.dataset.color; fixSize(); renderAll(); }
     else if (t.dataset.size != null) { S.size = t.dataset.size; fixColor(); renderAll(); }
     else if (t.dataset.glow) { S.glow = t.dataset.glow; renderText(); draw(); }
-    else if (t.dataset.bg != null) { const n = +t.dataset.bg; S.bg = n >= 1 && n <= ((PTG.catalog.assets.backgrounds || []).length) ? n : S.bg; renderBgs(); draw(); }
+    else if (t.dataset.bg != null) { const n = +t.dataset.bg; S.bg = n >= 1 && n <= ((PTG.catalog.assets.backgrounds || []).length) ? n : S.bg; renderBgs(); PTG.render.fillMomentThumbs($('[data-pdp-moments]'), S.bg); draw(); }
     else if (t.dataset.bundle) { S.bundle = +t.dataset.bundle; renderBundles(); renderPrice(); }
     else if (t.dataset.pdpTab) { S.tab = t.dataset.pdpTab; $('.ptg-pdp__stage').classList.toggle('is-static', S.tab === 'box'); renderTabs(); draw(); }
     else if (t.dataset.gal != null) { S.gal = +t.dataset.gal; renderGallery(); }
@@ -381,5 +382,5 @@
   if (window.matchMedia && matchMedia('(hover: none)').matches) drop.textContent = 'Tap here to choose photos (JPG, PNG, WEBP)';
 
   // the catalog/renderer scripts can load after this one: wait for them
-  (function start() { if (PTG.render && PTG.uploader && PTG.cart && PTG.catalog && PTG.occasion) { renderAll(); Promise.all([PTG.render.fontsReady(), PTG.render.assetsReady()]).then(draw); } else setTimeout(start, 50); })();
+  (function start() { if (PTG.render && PTG.uploader && PTG.cart && PTG.catalog && PTG.occasion) { renderAll(); Promise.all([PTG.render.fontsReady(), PTG.render.assetsReady()]).then(() => { PTG.render.fillMomentThumbs($('[data-pdp-moments]'), S.bg); draw(); }); } else setTimeout(start, 50); })();
 })();
