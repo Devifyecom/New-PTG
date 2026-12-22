@@ -362,7 +362,7 @@
     if (!assets.ready) {
       const a = (PTG.catalog && PTG.catalog.assets) || {};
       const jobs = Object.keys(a.mockups || {}).map((k) => loadImg(a.mockups[k]).then((i) => { assets.mock[k] = i; }));
-      (a.faces || []).slice(0, 17).forEach((u, n) => jobs.push(loadImg(u).then((i) => { assets.faces[n] = i; })));
+      (a.faces || []).slice(0, 22).forEach((u, n) => jobs.push(loadImg(u).then((i) => { assets.faces[n] = i; })));
       assets.ready = Promise.all(jobs).then(() => PTG.emit && PTG.emit('ptg:assets'));
     }
     return assets.ready;
@@ -515,6 +515,7 @@
     partner: [6, 10, 7, 9, 8, 11],
     grandparents: [7, 1, 10, 2, 6, 4],
     reunion: [13, 14, 12, 16, 15, 9],
+    pets: [17, 18, 19, 20, 21], // illustrated pets (cards 18-22): golden dog front-centre, cats and dogs around
     family: [15, 12, 13, 14, 16] // baby front-centre, dad / mum behind, boy / girl at the sides (cards 13-17 carry their bodies)
   };
   function momentFaces(occId) {
