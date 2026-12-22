@@ -142,7 +142,7 @@
     const nS = PTG.render.slotCount(PTG.occasion(g.occasion).layout); if (S.slot >= nS) S.slot = 0;
     $('[data-ptg-slots]').style.setProperty('--n', nS);
     $('[data-ptg-slots]').innerHTML = g.photos.slice(0, nS).map((p, i) => {
-      const src = photoThumb(p), face = ((CAT.assets && CAT.assets.faces) || [])[i] || '';
+      const src = photoThumb(p), mf = PTG.render.momentFaces(g.occasion)[i], face = (mf && mf.src) || '';
       return '<button type="button" class="ptg-slot' + (S.slot === i ? ' is-active' : '') + (src ? ' has-photo' : '') + (!src && face ? ' has-sample' : '') + '" data-slot="' + i + '" aria-label="Photo ' + (i + 1) + (i === 5 ? ', optional' : '') + (src ? ', uploaded' : ', empty') + '" aria-pressed="' + (S.slot === i) + '">' +
         (src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : (face ? '<img class="ptg-slot__face" src="' + esc(face) + '" alt="" loading="lazy">' : '') + '<span class="ptg-slot__plus" aria-hidden="true">+</span>') +
         '<span class="ptg-slot__n">#' + (i + 1) + '</span>' +
@@ -330,7 +330,7 @@
   const canvas = $('[data-ptg-canvas]');
   canvas.width = 1200; canvas.height = 1350;
   let lastArt = null, raf = 0;
-  document.addEventListener('ptg:assets', () => { PTG.render.fillMomentThumbs($('[data-ptg-moment-buttons]'), cur().bg); if (typeof draw === 'function') draw(); });
+  document.addEventListener('ptg:assets', () => { PTG.render.fillMomentThumbs($('[data-ptg-moment-buttons]'), cur().bg); renderSlots(); if (typeof draw === 'function') draw(); });
   function draw() {
     if (S.tab === 'photos' || raf) return;
     raf = requestAnimationFrame(() => {

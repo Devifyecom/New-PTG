@@ -121,7 +121,8 @@
       return '<button type="button" role="radio" aria-checked="' + on + '" class="ptg-pdp__size' + (on ? ' is-on' : '') + '" data-size="' + esc(z) + '"' + (avail ? '' : ' disabled title="Sold out"') + '>' + esc(String(z).replace(/\s*\((horizontal|vertical)\)/i, '')) + '</button>';
     }).join('');
   }
-  const faceUrl = (i) => { const f = (PTG.catalog.assets && PTG.catalog.assets.faces) || []; return f[i] || ''; };
+  /** Sample face shown in an empty slot: the one this Life Moment's design uses in that position (changes with the chosen moment). */
+  const faceUrl = (i) => { const im = PTG.render.momentFaces(S.occasion)[i]; return (im && im.src) || ''; };
   const nSlots = () => PTG.render.slotCount(PTG.occasion(S.occasion).layout);
   function renderSlots() {
     const nS = nSlots(); if (S.slot >= nS) S.slot = 0;
@@ -199,7 +200,7 @@
   /* ---------- preview + drag to reposition ---------- */
   const canvas = $('[data-pdp-canvas]');
   let lastArt = null, raf = 0;
-  document.addEventListener('ptg:assets', () => { PTG.render.fillMomentThumbs($('[data-pdp-moments]'), S.bg); draw(); });
+  document.addEventListener('ptg:assets', () => { PTG.render.fillMomentThumbs($('[data-pdp-moments]'), S.bg); renderSlots(); draw(); });
   function draw() {
     if (S.tab === 'photos' || raf || !PTG.render) return;
     raf = requestAnimationFrame(() => {
