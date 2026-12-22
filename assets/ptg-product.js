@@ -53,6 +53,7 @@
     headline: (!momentParam && $('[data-pdp-top]').value) || startOcc.headline, subtitle: (!momentParam && $('[data-pdp-bottom]').value) || startOcc.subtitle, glow: startOcc.glow, bg: 1,
     tab: 'full', slot: 0, bundle: 1, busy: false, id: PTG.uid(), gal: 0,
     photos: [0, 1, 2, 3, 4, 5].map(emptyPhoto),
+    free: { layers: [], bg: 0 }, freeOn: false, // "Customise": the customer's own free-form design (images + text)
   };
   {
     const p = prodOf(S.kind), dv = p.variants.find((v) => v.id === PAGE.defaultVariant);
@@ -68,15 +69,20 @@
   /* ---------- gift object for the cart + renderer ---------- */
   function gift() {
     const v = variant(), occ = PTG.occasion(S.occasion), glow = PTG.glow(S.glow), photos = S.photos;
+    const free = S.freeOn ? S.free : null;
     return {
-      id: S.id, kind: S.kind, variant: v, occasion: S.occasion, glow: S.glow, headline: S.headline.trim(), subtitle: S.subtitle.trim(), photos,
-      extraProps: Object.assign({ Occasion: occ.name, 'Glow colour': glow.name }, S.bg ? { Background: 'Background ' + S.bg } : {}),
-      toDesign(withSamples) { // sample faces only ever fill EMPTY slots in the on-screen preview, never the print file
+      id: S.id, kind: S.kind, variant: v, occasion: S.occasion, glow: S.glow, headline: free ? '' : S.headline.trim(), subtitle: free ? '' : S.subtitle.trim(), photos, free,
+      extraProps: free ? Object.assign({ Design: 'Customised by the customer' }, free.bg ? { Background: 'Background ' + free.bg } : {})
+        : Object.assign({ Occasion: occ.name, 'Glow colour': glow.name }, S.bg ? { Background: 'Background ' + S.bg } : {}),
+      toDesign(withSamples) {
+        if (free) return { kind: S.kind, sizeLabel: S.size || v.title, occasion: S.occasion, glow: glow.hex, bg: free.bg, colorHex: PTG.colorHex(S.color), free: { layers: free.layers } }; // sample faces only ever fill EMPTY slots in the on-screen preview, never the print file
         const faces = withSamples && !photos.some((p) => p.img) ? PTG.render.momentFaces(S.occasion) : []; // samples only until the customer adds a photo
         return { kind: S.kind, sizeLabel: S.size || v.title, occasion: S.occasion, headline: S.headline.trim(), subtitle: S.subtitle.trim(), glow: glow.hex, bg: S.bg,
           colorHex: PTG.colorHex(S.color), photos: photos.map((p, i) => (p.img ? { img: p.img, zoom: p.zoom, x: p.x, y: p.y } : (faces[i] ? { img: faces[i], zoom: 100, x: 0, y: 0 } : null))) };
       },
       toConfig() {
+        if (free) return { version: 2, mode: 'free', designId: S.id, product: { handle: prod().handle, variantId: v.id, color: S.color, size: S.size }, background: free.bg || null, printAspect: PTG.render.aspectFor(S.kind, S.size), createdAt: new Date().toISOString(), photos: [],
+          layers: free.layers.map((l) => (l.k === 'text' ? { type: 'text', text: l.text, x: l.x, y: l.y, size: l.size, rot: l.rot || 0, color: l.color, font: l.font, outline: !!l.outline } : { type: 'image', url: l.remoteUrl, name: l.name, x: l.x, y: l.y, w: l.w, rot: l.rot || 0, flip: !!l.flip })) };
         return { version: 1, designId: S.id, product: { handle: prod().handle, variantId: v.id, color: S.color, size: S.size }, occasion: S.occasion,
           headline: S.headline.trim(), subtitle: S.subtitle.trim(), glow: glow.hex, background: S.bg || null, printAspect: PTG.render.aspectFor(S.kind, S.size), createdAt: new Date().toISOString(),
           photos: photos.map((p, i) => ({ slot: i + 1, url: p.remoteUrl, name: p.name, zoom: p.zoom, x: p.x, y: p.y })) };
@@ -233,13 +239,13 @@
   }
   let drag = null;
   canvas.addEventListener('pointerdown', (e) => {
-    if (S.tab === 'box') return;
+    if (S.tab === 'box' || S.freeOn) return;
     const pt = toBase(e), i = hitSlot(pt); if (i < 0 || !S.photos[i].img) return;
     S.slot = i; drag = { pt, i, x: S.photos[i].x, y: S.photos[i].y };
     canvas.setPointerCapture(e.pointerId); canvas.classList.add('is-drag'); renderSlots(); renderEditor();
   });
   canvas.addEventListener('pointermove', (e) => {
-    if (!drag) { canvas.style.cursor = S.tab !== 'box' && hitSlot(toBase(e)) >= 0 ? 'grab' : ''; return; }
+    if (!drag) { canvas.style.cursor = S.tab !== 'box' && !S.freeOn && hitSlot(toBase(e)) >= 0 ? 'grab' : ''; return; }
     const pt = toBase(e), p = S.photos[drag.i];
     const dxW = (pt.x - drag.pt.x) / lastArt.rect.w, dyW = (pt.y - drag.pt.y) / lastArt.rect.w, mx = maxShift(drag.i, 'x'), my = maxShift(drag.i, 'y');
     if (mx) p.x = Math.round(clamp(drag.x + (dxW / mx) * 100, -100, 100));
@@ -305,6 +311,24 @@
     if (list.length > targets.length) photoMsg('Only ' + targets.length + ' photo' + (targets.length === 1 ? '' : 's') + ' fit — remove one to add more.');
   }
 
+  /* ---------- Customise: the free-form designer (assets/ptg-freeform.js) ---------- */
+  function renderCustom() {
+    const st = $('[data-pdp-customstate]'), n = S.free.layers.length; if (!st) return;
+    st.hidden = !n;
+    $('[data-pdp-customlabel]').textContent = S.freeOn ? 'Your own design is on the product (' + n + ' item' + (n === 1 ? '' : 's') + ').' : 'Your own design is saved (' + n + ' item' + (n === 1 ? '' : 's') + '), but a template is showing.';
+    const hint = $('[data-pdp-hint]'); if (hint) { if (hint.dataset.base == null) hint.dataset.base = hint.textContent; hint.textContent = S.freeOn ? 'Tap Edit my design to move, resize or add things.' : hint.dataset.base; }
+    $('[data-pdp-customedit]').hidden = false; $('[data-pdp-customoff]').hidden = !S.freeOn; $('[data-pdp-customon]').hidden = S.freeOn;
+  }
+  function openDesigner() {
+    if (!PTG.freeform || !PTG.render) return err('The designer is still loading. Please try again in a moment.');
+    const v = variant();
+    PTG.freeform.open({
+      layers: S.free.layers, bg: S.free.bg, kind: S.kind, sizeLabel: S.size || v.title, occasion: S.occasion, glow: PTG.glow(S.glow).hex, colorHex: PTG.colorHex(S.color),
+      cut: cutBlob, auto: autoOn,
+      onDone(r) { S.free = { layers: r.layers, bg: r.bg }; S.freeOn = r.layers.length > 0; if (S.tab === 'photos') { S.tab = 'full'; renderTabs(); } renderCustom(); draw(); },
+    });
+  }
+
   /* ---------- add to cart ---------- */
   const err = (m) => { const e = $('[data-pdp-error]'); e.textContent = m || ''; e.hidden = !m; if (m) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }; // the sticky bar can be used far from this message, so bring it into view
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -320,8 +344,11 @@
       S.busy = false; pg.hidden = true; renderPrice();
       if (S.photos.some((p) => p.busy)) return err('Background removal is taking longer than usual. Please try again in a moment.');
     }
-    if (!S.photos.slice(0, 5).some((p) => p.img)) { S.slot = 0; renderSlots(); renderEditor(); $('[data-pdp-slots]').scrollIntoView({ behavior: 'smooth', block: 'center' }); return err('Please add at least 1 photo (you can add up to 5).'); }
-    if (!S.headline.trim()) return err('Please add your top headline.');
+    if (S.freeOn) {
+      if (S.free.layers.some((l) => l.busy)) return err('Background removal is still running in the designer. Open it and wait a moment, then try again.');
+      if (!S.free.layers.length) return err('Your custom design is empty. Tap Customise to add a photo or some text.');
+    } else if (!S.photos.slice(0, 5).some((p) => p.img)) { S.slot = 0; renderSlots(); renderEditor(); $('[data-pdp-slots]').scrollIntoView({ behavior: 'smooth', block: 'center' }); return err('Please add at least 1 photo (you can add up to 5).'); }
+    if (!S.freeOn && !S.headline.trim()) return err('Please add your top headline.');
     S.busy = true; renderPrice();
     const prog = $('[data-pdp-progress]'); prog.hidden = false; prog.textContent = 'Preparing your gift…'; prog.scrollIntoView({ behavior: 'smooth', block: 'center' });
     try { await PTG.cart.addPack(gift(), S.bundle, (m) => (prog.textContent = m)); prog.textContent = ''; }
@@ -333,6 +360,10 @@
   const fileInput = $('[data-pdp-file]');
   root.addEventListener('click', (e) => {
     const t = e.target.closest('button'); if (!t) return;
+    if (S.freeOn && (t.dataset.moment || t.dataset.slot != null || t.dataset.bg != null || t.dataset.glow || t.matches('[data-pdp-upload]'))) { S.freeOn = false; renderCustom(); } // using a template control means the customer wants the template again
+    if (t.matches('[data-pdp-customise]') || t.matches('[data-pdp-customedit]')) return openDesigner();
+    if (t.matches('[data-pdp-customoff]')) { S.freeOn = false; renderCustom(); return draw(); }
+    if (t.matches('[data-pdp-customon]')) { S.freeOn = true; renderCustom(); return draw(); }
     if (t.dataset.kind) {
       if (t.dataset.kind === S.kind) return;
       const prev = S.color; S.kind = t.dataset.kind; const p = prod();

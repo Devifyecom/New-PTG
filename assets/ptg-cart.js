@@ -12,8 +12,14 @@
     const props = {};
     if (!PTG.uploader.configured()) { props._storage = 'NONE (test mode - no print files)'; return props; }
 
-    // 1) any photo not yet stored
-    for (let i = 0; i < 5; i++) {
+    // 1) any photo not yet stored. A free-form ("Customise") design keeps its images as layers instead (up to 10).
+    const imgs = g.free ? g.free.layers.filter((l) => l.k === 'img').map((l) => [l, l]) : null;
+    if (imgs) for (let i = 0; i < imgs.length; i++) {
+      const l = imgs[i][0];
+      if (!l.remoteUrl) { say(progress, 'Saving photo ' + (i + 1) + ' for ' + tag + '…'); l.remoteUrl = await PTG.uploader.upload(l.file, 'photo', g.id, l.name); }
+      props['_photo_' + (i + 1)] = l.remoteUrl;
+    }
+    for (let i = 0; i < (imgs ? 0 : 5); i++) {
       const p = g.photos[i];
       if (!p || !p.img) continue; // only the photos the customer actually added (1 to 5)
       if (!p.remoteUrl) {

@@ -171,6 +171,41 @@
    * Draw the artwork. design = { kind, sizeLabel, occasion, headline, subtitle, glow(hex), photos[5]: {img,zoom,x,y}|null, sample }
    * Returns a canvas of the requested pixel width.
    */
+  /* ---------- free-form ("Customise") layers: { k:'img', img, x, y, w, rot, flip } and { k:'text', text, x, y, size, rot, color, font, outline }.
+     x is a fraction of the art width, y a fraction of its height (both the layer's centre), w / size fractions of the width, rot in degrees. ---------- */
+  const FREE_FONTS = { display: '"Cinzel Decorative", Georgia, serif', classic: '"Cinzel", Georgia, serif', serif: '"Playfair Display", Georgia, serif', sans: '"Plus Jakarta Sans", Arial, sans-serif' };
+  const freeFont = (l, px) => (l.font === 'sans' ? '800 ' : l.font === 'serif' ? '700 ' : '900 ') + px + 'px ' + (FREE_FONTS[l.font] || FREE_FONTS.display);
+  let measureCtx;
+  function freeBox(l, W, H) {
+    if (l.k === 'text') {
+      measureCtx = measureCtx || document.createElement('canvas').getContext('2d');
+      const px = Math.max(4, l.size * W); measureCtx.font = freeFont(l, px);
+      const lines = String(l.text || ' ').split('\n'), w = Math.max.apply(null, lines.map((t) => measureCtx.measureText(t).width)) + px * 0.3;
+      return { cx: l.x * W, cy: l.y * H, w, h: px * 1.2 * lines.length + px * 0.2, rot: l.rot || 0, px, lines };
+    }
+    const iw = (l.img && (l.img.naturalWidth || l.img.width)) || 1, ih = (l.img && (l.img.naturalHeight || l.img.height)) || 1, w = Math.max(4, l.w * W);
+    return { cx: l.x * W, cy: l.y * H, w, h: w * ih / iw, rot: l.rot || 0 };
+  }
+  function drawFree(ctx, W, H, free) {
+    (free.layers || []).forEach((l) => {
+      if (l.k !== 'text' && !(l.img && (l.img.complete !== false))) return;
+      const b = freeBox(l, W, H);
+      ctx.save(); ctx.translate(b.cx, b.cy); ctx.rotate((b.rot * Math.PI) / 180);
+      if (l.k === 'text') {
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = freeFont(l, b.px); ctx.lineJoin = 'round';
+        b.lines.forEach((t, i) => {
+          const y = (i - (b.lines.length - 1) / 2) * b.px * 1.2;
+          if (l.outline) { ctx.lineWidth = b.px * 0.16; ctx.strokeStyle = l.outline === true ? '#111' : l.outline; ctx.strokeText(t, 0, y); }
+          ctx.fillStyle = l.color || '#ffffff'; ctx.fillText(t, 0, y);
+        });
+      } else {
+        if (l.flip) ctx.scale(-1, 1);
+        ctx.drawImage(l.img, -b.w / 2, -b.h / 2, b.w, b.h);
+      }
+      ctx.restore();
+    });
+  }
+
   function art(design, widthPx) {
     const aspect = aspectFor(design.kind, design.sizeLabel);
     const W = Math.round(widthPx), H = Math.round(widthPx / aspect);
@@ -183,7 +218,7 @@
     // background panel
     ctx.save();
     // on garments the chosen template prints straight onto the shirt/hoodie: no dark box behind it (transparent PNG)
-    const bare = !!design.bg && (design.kind === 'tee' || design.kind === 'hoodie'); c._bare = bare;
+    const bare = (!!design.bg || !!design.free) && (design.kind === 'tee' || design.kind === 'hoodie'); c._bare = bare;
     if (!full) { rr(ctx, 0, 0, W, H, W * 0.035); ctx.clip(); }
     if (!bare) {
       const bg = ctx.createLinearGradient(0, 0, 0, H);
@@ -198,6 +233,14 @@
     if (bgImg) {
       const k = Math.max(W / bgImg.width, H / bgImg.height);
       ctx.drawImage(bgImg, (W - bgImg.width * k) / 2, (H - bgImg.height * k) / 2, bgImg.width * k, bgImg.height * k);
+    }
+
+    // free-form design ("Customise"): the customer's own images + text replace the collage and headline
+    if (design.free) {
+      drawFree(ctx, W, H, design.free);
+      ctx.restore();
+      if (full) { ctx.save(); ctx.setLineDash([W * 0.02, W * 0.012]); ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = Math.max(1, W * 0.003); rr(ctx, W * 0.03, W * 0.03, W * 0.94, H - W * 0.06, W * 0.03); ctx.stroke(); ctx.restore(); }
+      return c;
     }
 
     // collage layer
@@ -562,6 +605,6 @@
       c.setAttribute('aria-hidden', 'true'); el.replaceChildren(c);
     });
   }
-  PTG.render = { momentFaces, momentThumb, fillMomentThumbs, art, preview, mount, production, thumbnail, slotRects, hitOrder, activeSlots, hasHeart, slotCount, aspectFor, fontsReady, assetsReady, bgReady, faces: () => assets.faces, KINDS, BASE_W, BASE_H };
+  PTG.render = { freeBox, FREE_FONTS, momentFaces, momentThumb, fillMomentThumbs, art, preview, mount, production, thumbnail, slotRects, hitOrder, activeSlots, hasHeart, slotCount, aspectFor, fontsReady, assetsReady, bgReady, faces: () => assets.faces, KINDS, BASE_W, BASE_H };
   assetsReady();
 })();
