@@ -99,5 +99,13 @@
     return post([{ id: g.variant.id, quantity: qty, properties }], progress);
   }
 
-  PTG.cart = { addGifts, addPack };
+  /** Free-form design: one design, several colour / size lines (lines: [{ id: variantId, qty }]); bundle savings count all units together. */
+  async function addMulti(g, lines, progress) {
+    const hidden = await prepareGift(g, 0, 1, progress);
+    const total = lines.reduce((a, l) => a + l.qty, 0), pct = PTG.tierPct(total);
+    const items = lines.map((l) => ({ id: l.id, quantity: l.qty, properties: Object.assign({}, g.extraProps || {}, { Headline: g.headline, Subtitle: g.subtitle }, hidden, { _design_id: g.id, _bundle: total + '-pack-' + pct + 'pct' }) }));
+    return post(items, progress);
+  }
+
+  PTG.cart = { addGifts, addPack, addMulti };
 })();

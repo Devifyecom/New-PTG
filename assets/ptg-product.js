@@ -324,7 +324,7 @@
     PTG.freeform.open({
       layers: S.free.layers, bg: S.free.bg, kind: S.kind, sizeLabel: S.size || v.title, occasion: S.occasion, glow: PTG.glow(S.glow).hex, colorHex: PTG.colorHex(S.color),
       productName: ({ tee: 'T-shirt', hoodie: 'hoodie', blanket: 'blanket', frame: 'wall art', towel: 'towel' })[S.kind] || 'product', cut: cutBlob, auto: autoOn,
-      onBag() { add(); },
+      onBag() { startOrder(); },
       onDone(r) { S.free = { layers: r.layers, bg: r.bg }; S.freeOn = r.layers.length > 0; if (S.tab === 'photos') { S.tab = 'full'; renderTabs(); } renderCustom(); draw(); },
     });
   }
@@ -357,12 +357,89 @@
     finally { S.busy = false; prog.hidden = true; renderPrice(); }
   }
 
+  /* ---------- confirmation steps before the bag: 1 review + rights, 2 colours / sizes / quantities, 3 added ---------- */
+  function startOrder() {
+    err('');
+    if (!PTG.uploader.configured() && !PTG.catalog.storage.testMode) return err('Photo storage isn’t set up on this store yet, so we can’t save your photos for printing. Please contact us to order.');
+    if (!S.freeOn || !S.free.layers.length) return openDesigner();
+    if (S.free.layers.some((l) => l.busy)) return err('Background removal is still running in the designer. Open it and wait a moment, then try again.');
+    if (S.free.layers.some((l) => l.sample && l.k === 'img')) return openDesigner();
+    openConfirm();
+  }
+  function openConfirm() {
+    if (document.querySelector('.ptg-cf')) return;
+    const qty = {}; // 'color|size' -> quantity
+    let step = 1, colorSel = S.color, msg = '', done = null;
+    const p = prod(), colors = colorsOf(p).filter((c) => match(p, c, null).some((v) => v.available)), sizes = sizesOf(p);
+    qty[S.color + '|' + S.size] = 1;
+    const key = (c, z) => c + '|' + z;
+    const lineVariant = (c, z) => { const l = match(p, c, z); return l.find((v) => v.available) || null; };
+    const lines = () => Object.keys(qty).filter((k) => qty[k] > 0).map((k) => { const [c, z] = k.split('|'); const v = lineVariant(c, z); return v ? { c, z, v, q: qty[k] } : null; }).filter(Boolean);
+    const units = () => lines().reduce((a, l) => a + l.q, 0);
+    const totals = () => { const arr = []; lines().forEach((l) => { for (let i = 0; i < l.q; i++) arr.push(l.v.price); }); return PTG.pricing(arr); };
+    const el = document.createElement('div'); el.className = 'ptg-cf'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    document.body.appendChild(el); document.documentElement.style.overflow = 'hidden';
+    const shut = () => { document.documentElement.style.overflow = ''; el.remove(); };
+    function preview(color, w) {
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = Math.round(w * 1.125);
+      try { PTG.render.preview(cv, Object.assign(gift().toDesign(), { colorHex: PTG.colorHex(color) }), 'full'); } catch (e) { console.error(e); }
+      return cv;
+    }
+    function paint() {
+      let h = '<div class="ptg-cf__sheet"><div class="ptg-cf__bar">' + (step === 2 ? '<button type="button" class="ptg-cf__back" data-cf="back" aria-label="Back">‹</button>' : '<span></span>') +
+        '<b>' + (step === 1 ? 'Review your design' : step === 2 ? 'Choose colours and sizes' : 'Added to your bag') + '</b><button type="button" class="ptg-cf__x" data-cf="close" aria-label="Close">×</button></div><div class="ptg-cf__body">';
+      if (step === 1) {
+        h += '<div class="ptg-cf__pic" data-cf-pic></div><h3 class="ptg-cf__h">One quick confirmation</h3>' +
+          '<label class="ptg-cf__chk"><input type="checkbox" data-cf-rights><span>I have the rights to this design and I’m happy with how it looks. Good to go.</span></label>';
+      } else if (step === 2) {
+        h += '<div class="ptg-cf__sw">' + colors.map((c) => { const n = Object.keys(qty).filter((k) => k.split('|')[0] === c).reduce((a, k) => a + qty[k], 0); return '<button type="button" class="ptg-cf__c' + (c === colorSel ? ' is-on' : '') + '" style="--sw:' + PTG.colorHex(c) + '" data-cf-color="' + esc(c) + '" title="' + esc(c) + '" aria-label="' + esc(c) + '">' + (n ? '<i>' + n + '</i>' : '') + '</button>'; }).join('') + '</div>' +
+          '<p class="ptg-cf__name">' + esc(colorSel) + '</p><div class="ptg-cf__sizes">' + sizes.map((z) => { const v = lineVariant(colorSel, z), q = qty[key(colorSel, z)] || 0;
+            return '<div class="ptg-cf__size' + (q ? ' is-on' : '') + (v ? '' : ' is-off') + '"><div><b>' + esc(z) + '</b><small>' + (v ? PTG.money(v.price) : 'Sold out') + '</small></div><div class="ptg-cf__qty"><button type="button" data-cf-dec="' + esc(z) + '"' + (q && v ? '' : ' disabled') + ' aria-label="Fewer ' + esc(z) + '">−</button><span>' + q + '</span><button type="button" data-cf-inc="' + esc(z) + '"' + (v ? '' : ' disabled') + ' aria-label="More ' + esc(z) + '">+</button></div></div>'; }).join('') + '</div>' +
+          '<div class="ptg-cf__pic ptg-cf__pic--s" data-cf-pic></div>';
+      } else {
+        h += '<div class="ptg-cf__ok"><span class="ptg-cf__tick">✓</span><div><b>Your design is in the bag</b><div class="ptg-cf__row"><span class="ptg-cf__thumb" data-cf-pic></span><span><strong>' + esc(prod().title) + '</strong><small>' + done.map((l) => esc(l.c) + ' / ' + esc(l.z) + ' × ' + l.q).join('<br>') + '</small></span></div></div></div>';
+      }
+      h += '</div><div class="ptg-cf__foot">';
+      if (step === 2) { const t = totals(); h += '<div class="ptg-cf__sum"><span>Items: ' + units() + '</span><span>' + (t.discount ? '<s>' + PTG.money(t.subtotal) + '</s> ' : '') + '<b>Total: ' + PTG.money(t.total) + '</b></span></div>' + (t.discount ? '<p class="ptg-cf__save">You save ' + PTG.money(t.discount) + ' (' + t.pct + '% off)</p>' : ''); }
+      if (msg) h += '<p class="ptg-cf__err" role="alert">' + esc(msg) + '</p>';
+      if (step === 1) h += '<button type="button" class="ptg-cf__go" data-cf="next" disabled>Continue</button><button type="button" class="ptg-cf__ln" data-cf="edit">Go back and edit</button>';
+      else if (step === 2) h += '<button type="button" class="ptg-cf__go" data-cf="add"' + (S.busy || !units() ? ' disabled' : '') + '>' + (S.busy ? 'Working…' : 'Add to bag') + '</button>';
+      else h += '<a class="ptg-cf__go" href="' + esc(PTG.catalog.routes.cart) + '">View bag</a><div class="ptg-cf__two"><button type="button" class="ptg-cf__ln" data-cf="edit">Keep editing</button><button type="button" class="ptg-cf__ln" data-cf="new">Start a new design</button></div>';
+      el.innerHTML = h + '</div></div>';
+      const pic = el.querySelector('[data-cf-pic]'); if (pic) pic.appendChild(preview(step === 1 ? S.color : colorSel, step === 3 ? 160 : 520));
+    }
+    el.addEventListener('change', (e) => { if (e.target.matches('[data-cf-rights]')) el.querySelector('[data-cf="next"]').disabled = !e.target.checked; });
+    el.addEventListener('click', async (e) => {
+      const t = e.target.closest('button'); if (!t) return;
+      if (t.dataset.cfColor != null) { colorSel = t.dataset.cfColor; msg = ''; return paint(); }
+      if (t.dataset.cfInc != null) { const k = key(colorSel, t.dataset.cfInc); qty[k] = Math.min(99, (qty[k] || 0) + 1); msg = ''; return paint(); }
+      if (t.dataset.cfDec != null) { const k = key(colorSel, t.dataset.cfDec); qty[k] = Math.max(0, (qty[k] || 0) - 1); msg = ''; return paint(); }
+      const a = t.dataset.cf;
+      if (a === 'close') shut();
+      else if (a === 'edit') { shut(); openDesigner(); }
+      else if (a === 'next') { step = 2; paint(); }
+      else if (a === 'back') { step = 1; paint(); }
+      else if (a === 'new') { S.free = { layers: [], bg: 0 }; S.freeOn = false; renderCustom(); draw(); shut(); }
+      else if (a === 'add') {
+        const L = lines(); if (!L.length) return;
+        S.busy = true; msg = ''; paint(); renderPrice();
+        S.color = L[0].c; S.size = L[0].z; // the cart picture uses the first colour chosen
+        try {
+          await PTG.cart.addMulti(gift(), L.map((l) => ({ id: l.v.id, qty: l.q })), (m) => { const b = el.querySelector('[data-cf="add"]'); if (b) b.textContent = m; });
+          done = L; step = 3;
+        } catch (er) { console.error('PTG add to cart failed', er); msg = er.message || 'Something went wrong. Please try again.'; }
+        S.busy = false; paint(); renderAll();
+      }
+    });
+    paint();
+  }
+
   /* ---------- events ---------- */
   const fileInput = $('[data-pdp-file]');
   root.addEventListener('click', (e) => {
     const t = e.target.closest('button'); if (!t) return;
     if (t.matches('[data-pdp-customise]') || t.matches('[data-pdp-customedit]')) return openDesigner();
-    if (t.matches('[data-pdp-customadd]')) return add();
+    if (t.matches('[data-pdp-customadd]')) return startOrder();
     if (t.matches('[data-pdp-add]') || t.matches('[data-pdp-sticky-add]')) return openDesigner();
     if (t.dataset.kind) {
       if (t.dataset.kind === S.kind) return;
