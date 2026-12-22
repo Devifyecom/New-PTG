@@ -1,0 +1,14 @@
+{%- comment -%} "View design" / "View product" links for a customised cart line (item: the cart item). Styles are inline because the cart drawer loads on every page. {%- endcomment -%}
+{%- if item.properties._preview != blank -%}
+  <div class="ptg-cartview">
+    <a href="{{ item.properties._preview | escape }}" target="_blank" rel="noopener">View design</a>
+    {%- if item.image -%}
+      <a href="{{ item.image | image_url: width: 1200 }}" target="_blank" rel="noopener" class="ptg-cartview__prod"><img src="{{ item.image | image_url: width: 80 }}" alt="" width="28" height="28" loading="lazy">View product</a>
+    {%- endif -%}
+  </div>
+  <style>
+    .ptg-cartview { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 6px 0 8px; font-size: 1.3rem; }
+    .ptg-cartview a { color: rgb(var(--color-foreground)); text-decoration: underline; text-underline-offset: .3rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+    .ptg-cartview__prod img { width: 28px; height: 28px; object-fit: cover; border-radius: 6px; border: 1px solid rgba(0, 0, 0, .12); }
+  </style>
+{%- endif -%}
