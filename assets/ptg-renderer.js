@@ -155,17 +155,20 @@
 
     // background panel
     ctx.save();
+    // on garments the chosen template prints straight onto the shirt/hoodie: no dark box behind it (transparent PNG)
+    const bare = !!design.bg && (design.kind === 'tee' || design.kind === 'hoodie'); c._bare = bare;
     if (!full) { rr(ctx, 0, 0, W, H, W * 0.035); ctx.clip(); }
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#201a16'); bg.addColorStop(1, '#0f0d0c');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    const rg = ctx.createRadialGradient(W * 0.5, H * 0.45, W * 0.1, W * 0.5, H * 0.45, W * 0.8);
-    rg.addColorStop(0, glow + '40'); rg.addColorStop(1, glow + '00');
-    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    if (!bare) {
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#201a16'); bg.addColorStop(1, '#0f0d0c');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      const rg = ctx.createRadialGradient(W * 0.5, H * 0.45, W * 0.1, W * 0.5, H * 0.45, W * 0.8);
+      rg.addColorStop(0, glow + '40'); rg.addColorStop(1, glow + '00');
+      ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    }
     // optional customer-chosen backdrop art (cover-fit, centred), drawn behind the collage
     const bgImg = design.bg ? bgImage(design.bg) : null;
     if (bgImg) {
-      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
       const k = Math.max(W / bgImg.width, H / bgImg.height);
       ctx.drawImage(bgImg, (W - bgImg.width * k) / 2, (H - bgImg.height * k) / 2, bgImg.width * k, bgImg.height * k);
     }
@@ -317,7 +320,7 @@
     ctx.save(); rr(ctx, pr.x, pr.y, pr.w, pr.h, pr.r || 8); ctx.clip();
     ctx.drawImage(artCanvas, pr.x, pr.y, pr.w, pr.h);
     // fabric ink feel
-    ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(255,248,235,.12)'; ctx.fillRect(pr.x, pr.y, pr.w, pr.h);
+    if (!artCanvas._bare) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(255,248,235,.12)'; ctx.fillRect(pr.x, pr.y, pr.w, pr.h); }
     ctx.restore();
     if (pr.corner) { // folded corner like the reference blanket
       ctx.save(); ctx.fillStyle = '#f4efe6'; ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 10;
@@ -351,18 +354,38 @@
     }
     return assets.ready;
   }
+  /** The real (black) blank-product photo recoloured to `hex`, keeping its folds, edges and shadows. Cached per product + colour. */
+  const tintCache = {};
+  function tintedMock(kind, img, hex) {
+    const key = kind + hex;
+    if (tintCache[key]) return tintCache[key];
+    const c = document.createElement('canvas'); c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
+    const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+    let id; try { id = x.getImageData(0, 0, c.width, c.height); } catch (e) { return (tintCache[key] = img); } // tainted canvas: fall back to the original photo
+    const d = id.data, tr = parseInt(hex.slice(1, 3), 16), tg = parseInt(hex.slice(3, 5), 16), tb = parseInt(hex.slice(5, 7), 16);
+    for (let i = 0; i < d.length; i += 4) {
+      const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      const t = Math.min(1, Math.max(0, (lum - 50) / 190));              // 0 = garment, 1 = white studio background
+      const s = Math.min(1, Math.max(0, (lum - 8) / 52));                // fabric detail inside the dark garment
+      const shade = 0.78 + 0.34 * s;
+      d[i] = (tr * shade) * (1 - t) + 255 * t; d[i + 1] = (tg * shade) * (1 - t) + 255 * t; d[i + 2] = (tb * shade) * (1 - t) + 255 * t;
+    }
+    x.putImageData(id, 0, 0);
+    return (tintCache[key] = c);
+  }
   /** Draw the real blank-product photo when we have one for this product + colour. Returns the print rect (design space) or null. */
   function photoMock(ctx, d, aspect) {
     const img = assets.mock[d.kind], A = PHOTO_AREA[d.kind];
     if (!img || !A) return null;
     const hex = d.colorHex || BLACK, isBlack = hex === BLACK;
     let r;
-    if (d.kind === 'tee' || d.kind === 'hoodie') { if (!isBlack) return null; r = { x: A.x, y: A.y, w: A.w, h: A.w / aspect }; }
+    if (d.kind === 'tee' || d.kind === 'hoodie') { r = { x: A.x, y: A.y, w: A.w, h: A.w / aspect }; }
     else if (d.kind === 'blanket') { let w = A.w, h = w / aspect; if (h > A.maxH) { h = A.maxH; w = h * aspect; } r = { x: A.cx - w / 2, y: A.cy - h / 2, w, h }; }
-    else if (d.kind === 'frame') { if (!isBlack || Math.abs(aspect - A.w / A.h) > 0.12) return null; r = A; }
+    else if (d.kind === 'frame') { if (Math.abs(aspect - A.w / A.h) > 0.12) return null; r = A; }
     else return null;
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, BASE_W, BASE_H);
-    ctx.drawImage(img, 0, MOY, BASE_W, BASE_W);
+    const shown = d.kind === 'blanket' || isBlack || !/^#[0-9a-f]{6}$/i.test(hex) ? img : tintedMock(d.kind, img, hex);
+    ctx.drawImage(shown, 0, MOY, BASE_W, BASE_W);
     return { x: r.x * MK, y: r.y * MK + MOY, w: r.w * MK, h: r.h * MK, r: 3 };
   }
 

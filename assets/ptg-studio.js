@@ -58,7 +58,7 @@
       this.headline = o.headline != null ? o.headline : occ.headline;
       this.subtitle = o.subtitle != null ? o.subtitle : occ.subtitle;
       this.glow = o.glow || occ.glow;
-      this.bg = bgOk(o.bg) ? +o.bg : 0;
+      this.bg = bgOk(o.bg) ? +o.bg : 1; // a template is always chosen (first one by default)
       this.photos = [0, 1, 2, 3, 4, 5].map(() => emptyPhoto());
     }
     get product() { return productOf(this.kind); }
@@ -185,8 +185,7 @@
   function renderBgs() {
     const el = $('[data-ptg-bgs]'); if (!el) return;
     const g = cur(), list = BGS();
-    el.innerHTML = '<button type="button" role="radio" aria-checked="' + (!g.bg) + '" class="ptg-bgopt ptg-bgopt--none' + (!g.bg ? ' is-active' : '') + '" data-bg="0">None</button>' +
-      list.map((b, i) => '<button type="button" role="radio" aria-checked="' + (g.bg === i + 1) + '" aria-label="Background ' + (i + 1) + '" class="ptg-bgopt' + (g.bg === i + 1 ? ' is-active' : '') + '" data-bg="' + (i + 1) + '"><img src="' + b.thumb + '" alt="" width="64" height="64" loading="lazy"></button>').join('');
+    el.innerHTML = list.map((b, i) => '<button type="button" role="radio" aria-checked="' + (g.bg === i + 1) + '" aria-label="Background ' + (i + 1) + '" class="ptg-bgopt' + (g.bg === i + 1 ? ' is-active' : '') + '" data-bg="' + (i + 1) + '"><img src="' + b.thumb + '" alt="" width="64" height="64" loading="lazy"></button>').join('');
   }
   function renderOptions() {
     const g = cur(), p = g.product;
@@ -448,7 +447,7 @@
     else if (t.hasAttribute('data-ptg-remove')) removePhoto(g, S.slot);
     else if (t.hasAttribute('data-ptg-reset')) { const p = g.photos[S.slot]; p.zoom = 100; p.x = 0; p.y = 0; renderEditor(); draw(); save(); }
     else if (t.dataset.glow) { g.glow = t.dataset.glow; renderText(); draw(); save(); }
-    else if (t.dataset.bg != null) { g.bg = bgOk(t.dataset.bg) ? +t.dataset.bg : 0; renderBgs(); draw(); save(); }
+    else if (t.dataset.bg != null) { g.bg = bgOk(t.dataset.bg) ? +t.dataset.bg : g.bg; renderBgs(); draw(); save(); }
     else if (t.dataset.color) { g.color = t.dataset.color; fixSize(g); renderAll(); }
     else if (t.dataset.size) { g.size = t.dataset.size; fixColor(g); renderAll(); }
     else if (t.dataset.bundle) setBundle(+t.dataset.bundle);
