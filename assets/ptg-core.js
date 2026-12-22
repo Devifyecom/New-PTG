@@ -40,6 +40,7 @@
     { id: 'partner', name: 'Romantic Partner', headline: 'I LOVE MY GIRLFRIEND', subtitle: 'MY FAVORITE PERSON', glow: 'pink', layout: 'hero', card: 'tee', cardColor: 'black', text: 'Show off the person who owns your heart every single day. Put 5 of your cutest selfies together on a shirt they will never stop wearing.' },
     { id: 'pets', name: 'Beloved Pets', headline: 'BEST FRIEND FOREVER', subtitle: 'OUR FUR BABY SUPERSTAR', glow: 'orange', layout: 'hero', card: 'tee', cardColor: 'pink', text: 'They are not just pets—they are family who love us unconditionally. Turn their cutest and funniest photos into a vintage tribute you can wear anywhere.' },
     { id: 'reunion', name: 'Family Reunion', headline: 'STRONGER TOGETHER', subtitle: 'OUR BEAUTIFUL FAMILY', glow: 'green', layout: 'hero', card: 'frame', cardColor: 'black', text: 'Bring brothers, sisters, and parents closer together for holidays and group photos. A matching keepsake pack that turns every family trip into a lasting memory.' },
+    { id: 'family', name: 'Family Portrait', headline: 'THE FAMILY', subtitle: 'FAMILY FIRST', glow: 'purple', layout: 'hero', card: 'tee', cardColor: 'black', text: 'Mum, dad and the kids on one lightning-bolt keepsake. Put the whole family together on a shirt, hoodie or blanket that says everything without a word.' },
   ];
   PTG.occasion = (id) => PTG.OCCASIONS.find((o) => o.id === id) || PTG.OCCASIONS[0];
   PTG.glow = (id) => PTG.GLOWS.find((g) => g.id === id) || PTG.GLOWS[0];

@@ -501,7 +501,8 @@
     wedding: [7, 9, 8, 11, 6, 10],
     partner: [6, 10, 7, 9, 8, 11],
     grandparents: [7, 1, 10, 2, 6, 4],
-    reunion: [10, 1, 7, 9, 4, 8]
+    reunion: [10, 1, 7, 9, 4, 8],
+    family: [9, 7, 2, 10, 1, 8]
   };
   function momentFaces(occId) {
     const g = MOMENT_FACES[occId];
@@ -518,7 +519,12 @@
   /** Fill every [data-mthumb] inside `root` with its moment's preview canvas. */
   function fillMomentThumbs(root, bg) {
     if (!root) return;
+    const photos = (PTG.catalog && PTG.catalog.assets && PTG.catalog.assets.momentPhotos) || {};
     root.querySelectorAll('[data-mthumb]').forEach((el) => {
+      if (photos[el.dataset.mthumb]) { // a ready-made picture for this moment (e.g. the family portrait)
+        const im = new Image(); im.src = photos[el.dataset.mthumb]; im.alt = ''; im.setAttribute('aria-hidden', 'true'); im.style.cssText = 'width:100%;height:100%;object-fit:cover;object-position:50% 20%;border-radius:inherit';
+        el.replaceChildren(im); return;
+      }
       const c = momentThumb(el.dataset.mthumb, bg, 200);
       c.setAttribute('aria-hidden', 'true'); el.replaceChildren(c);
     });
