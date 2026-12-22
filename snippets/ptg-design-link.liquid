@@ -1,0 +1,24 @@
+{%- comment -%} Opens a customer's design picture from the short link shown at checkout: /?vd=<design id>.<code>. See shortDesignLink() in assets/ptg-cart.js. {%- endcomment -%}
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search).get('vd'), m = q && q.match(/^([\w-]+)\.([\w-]{22})$/);
+    if (!m) return;
+    var origin; try { origin = new URL({{ settings.ptg_upload_endpoint | json }}).origin; } catch (e) { return; }
+    var b; try { b = atob(m[2].replace(/-/g, '+').replace(/_/g, '/') + '=='); } catch (e) { return; }
+    var h = ''; for (var i = 0; i < b.length; i++) h += ('0' + b.charCodeAt(i).toString(16)).slice(-2);
+    var uuid = h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+    var src = origin + '/storage/v1/object/public/ptg-uploads/' + encodeURIComponent(m[1]) + '/preview-' + uuid + '.jpg';
+    function show() {
+      var o = document.createElement('div');
+      o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(23,23,23,.8);display:flex;align-items:center;justify-content:center;padding:20px;cursor:zoom-out';
+      o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Your design');
+      var img = new Image(); img.alt = 'Your design'; img.src = src;
+      img.style.cssText = 'max-width:100%;max-height:100%;border-radius:12px;background:#fff';
+      img.onerror = function () { o.textContent = 'We could not load this design.'; o.style.color = '#fff'; };
+      o.appendChild(img); o.addEventListener('click', function () { o.remove(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') o.remove(); });
+      document.body.appendChild(o);
+    }
+    if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
+  })();
+</script>

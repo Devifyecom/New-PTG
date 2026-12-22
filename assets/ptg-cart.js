@@ -6,6 +6,16 @@
 
   function say(cb, msg) { if (cb) cb(msg); }
 
+  /** Checkout only shows line-item properties as plain text, so give it a short link (the storefront opens the picture: snippets/ptg-design-link.liquid)
+   *  instead of the long storage address: /?vd=<design id>.<22-char code of the file's uuid>. Falls back to the full address for any other shape. */
+  function shortDesignLink(url) {
+    const m = /\/ptg-uploads\/([^/]+)\/preview-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.jpg$/i.exec(url || '');
+    if (!m) return url;
+    const hex = m[2].replace(/-/g, ''); let bin = '';
+    for (let i = 0; i < 32; i += 2) bin += String.fromCharCode(parseInt(hex.substr(i, 2), 16));
+    return location.origin + '/?vd=' + m[1] + '.' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
   /** Persist everything fulfilment needs for one gift. Returns hidden property values. */
   async function prepareGift(g, idx, total, progress) {
     const tag = total > 1 ? 'gift ' + (idx + 1) + ' of ' + total : 'your gift';
@@ -41,7 +51,7 @@
     const cfg = g.toConfig();
     props._config = await PTG.uploader.upload(new Blob([JSON.stringify(cfg)], { type: 'application/json' }), 'config', g.id, 'design.json');
     props._adjust = JSON.stringify(cfg.photos.map((p) => [p.zoom, p.x, p.y]));
-    props['Design preview'] = props._preview; // visible at checkout + in emails/orders, where Shopify shows the product's stock image instead of the customer's design
+    props['View your design'] = shortDesignLink(props._preview); // visible at checkout + in emails/orders, where Shopify shows the product's stock image instead of the customer's design
     return props;
   }
 
