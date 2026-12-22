@@ -343,7 +343,7 @@
     const { rect, aspect } = lastArt;
     const u = { x: (pt.x - rect.x) / rect.w, y: (pt.y - rect.y) / rect.h };
     const rects = PTG.render.slotRects(PTG.occasion(cur().occasion).layout, aspect);
-    for (const i of PTG.render.hitOrder(PTG.occasion(cur().occasion).layout)) { const r = rects[i]; if (u.x >= r.x && u.x <= r.x + r.w && u.y >= r.y && u.y <= r.y + r.h) return i; }
+    for (const i of PTG.render.hitOrder(PTG.occasion(cur().occasion).layout)) { const r = rects[i]; if (!cur().photos[i] || !cur().photos[i].img) continue; /* empty slots don't catch taps */ if (u.x >= r.x && u.x <= r.x + r.w && u.y >= r.y && u.y <= r.y + r.h) return i; }
     return -1;
   }
   function maxShift(slot, axis) { // max pan range in artwork-width units
