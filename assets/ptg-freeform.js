@@ -141,6 +141,7 @@
     function addSample() {
       if (layers.some((x) => x.sample)) { // second click: take the whole sample away again
         const gone = layers.filter((x) => x.sample); gone.forEach((x) => layers.splice(layers.indexOf(x), 1));
+        if (st.sampleBg) { st.bg = st.prevBg || 0; st.sampleBg = false; R.bgReady({ bg: st.bg }).then(redraw); } // the sample's backdrop goes too
         st.sel = layers.length - 1; say(''); touch(); refresh(); return;
       }
       addSampleNow();
@@ -154,6 +155,7 @@
         layers.push(mk({ k: 'img', img: faces[i], objectUrl: faces[i].src, name: 'Sample photo', sample: true, remoteUrl: null, originalFile: null, busy: false, flip: false, w: r.w, x: r.x + r.w / 2, y: r.y + r.h / 2 })); });
       layers.push(mk({ k: 'text', sample: true, text: 'CUSTOM', size: 0.17, color: '#f4c84a', font: 'display', outline: true, y: 0.1 }));
       layers.push(mk({ k: 'text', sample: true, text: 'YOUR TEXT HERE', size: 0.085, color: '#ffffff', font: 'classic', outline: true, y: 0.93 }));
+      if (bgs.length && !st.bg) { st.prevBg = st.bg; st.bg = 1; st.sampleBg = true; R.bgReady({ bg: 1 }).then(redraw); } // a backdrop covering the whole print area
       st.sel = layers.length - 1; say('This is only a sample — replace the photos and text with your own.'); touch(); refresh();
     }
     function addText() {
