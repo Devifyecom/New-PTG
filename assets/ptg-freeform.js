@@ -15,7 +15,7 @@
     if (document.querySelector('.ptg-ff')) return;
     const R = PTG.render, startBg = o.bg || 0;
     const layers = (o.layers || []).map((l) => Object.assign({}, l));
-    const st = { view: 'edit', sel: layers.length ? layers.length - 1 : -1, bg: startBg, msg: '', dirty: false, raf: 0, uid: layers.reduce((m, l) => Math.max(m, l.id || 0), 0) };
+    const st = { view: 'product', sel: layers.length ? layers.length - 1 : -1, bg: startBg, msg: '', dirty: false, raf: 0, uid: layers.reduce((m, l) => Math.max(m, l.id || 0), 0) };
     const bgs = (PTG.catalog && PTG.catalog.assets && PTG.catalog.assets.backgrounds) || [];
     const aspect = R.aspectFor(o.kind, o.sizeLabel);
     const prevFocus = document.activeElement, prevOverflow = document.documentElement.style.overflow;
@@ -25,9 +25,8 @@
     el.innerHTML =
       '<div class="ptg-ff__bar"><button type="button" class="ptg-ff__x" data-ff="close" aria-label="Close designer">✕</button><b>Design it your way</b><span class="ptg-ff__acts"><button type="button" class="ptg-ff__save" data-ff="done">Save</button><button type="button" class="ptg-ff__done" data-ff="bag">Add to bag</button></span></div>' +
       '<div class="ptg-ff__body">' +
-        '<div class="ptg-ff__stagewrap"><div class="ptg-ff__views" role="tablist"><button type="button" class="is-on" data-view="edit">Design area</button><button type="button" data-view="product">On the ' + (o.productName || 'product') + '</button><button type="button" data-view="close">Close-up print</button></div><div class="ptg-ff__stage" style="aspect-ratio:' + aspect + '"><canvas data-ff-canvas></canvas>' +
-          '<div class="ptg-ff__sel" data-ff-sel hidden><i data-h="rot" class="ptg-ff__h ptg-ff__h--rot" aria-label="Rotate"></i><i data-h="size" class="ptg-ff__h ptg-ff__h--size" aria-label="Resize"></i></div></div>' +
-          '<div class="ptg-ff__pv" data-ff-pv hidden><canvas data-ff-pvcanvas width="1000" height="1125"></canvas></div>' +
+        '<div class="ptg-ff__stagewrap"><div class="ptg-ff__views" role="tablist"><button type="button" class="is-on" data-view="product">On the ' + (o.productName || 'product') + '</button><button type="button" data-view="close">Close-up print</button></div><div class="ptg-ff__stage" style="aspect-ratio:8/9"><canvas data-ff-pvcanvas width="1000" height="1125"></canvas>' +
+          '<div class="ptg-ff__area" data-ff-area hidden></div><div class="ptg-ff__sel" data-ff-sel hidden><i data-h="rot" class="ptg-ff__h ptg-ff__h--rot" aria-label="Rotate"></i><i data-h="size" class="ptg-ff__h ptg-ff__h--size" aria-label="Resize"></i></div></div>' +
           '<p class="ptg-ff__hint">Drag to move · corner dot to resize · top dot to rotate</p></div>' +
         '<div class="ptg-ff__panel">' +
           '<div class="ptg-ff__add"><button type="button" class="ptg-ff__big" data-ff="photo">＋ Add photo</button><button type="button" class="ptg-ff__big ptg-ff__big--alt" data-ff="text">＋ Add text</button><button type="button" class="ptg-ff__sample" data-ff="sample">Try a sample photo to see how it looks</button></div>' +
@@ -40,8 +39,8 @@
     document.body.appendChild(el);
     document.documentElement.style.overflow = 'hidden';
     const $ = (s) => el.querySelector(s);
-    const pvCv = $('[data-ff-pvcanvas]'), pv = $('[data-ff-pv]'), cv = $('[data-ff-canvas]'), selBox = $('[data-ff-sel]'), stage = $('.ptg-ff__stage'), fileIn = $('[data-ff-file]');
-    stage.style.background = o.colorHex || '#1c1b1a';
+    const pvCv = $('[data-ff-pvcanvas]'), cv = { width: 900, height: Math.round(900 / aspect) }, selBox = $('[data-ff-sel]'), stage = $('.ptg-ff__stage'), fileIn = $('[data-ff-file]');
+    stage.style.background = '#fff';
     const cur = () => layers[st.sel] || null;
     const say = (m) => { st.msg = m || ''; const e = $('[data-ff-msg]'); e.textContent = st.msg; e.hidden = !st.msg; };
     const touch = () => { st.dirty = true; redraw(); };
@@ -53,18 +52,20 @@
       st.raf = requestAnimationFrame(() => {
         st.raf = 0;
         try {
-          if (st.view === 'edit') { const a = R.art(design(), 900); cv.width = a.width; cv.height = a.height; cv.getContext('2d').drawImage(a, 0, 0); }
-          else R.preview(pvCv, Object.assign(design(), { sample: false }), st.view === 'close' ? 'close' : 'full');
+          const r = R.preview(pvCv, Object.assign(design(), { sample: false }), st.view === 'close' ? 'close' : 'full'); st.ar = r.artRect; // where the design sits on the product picture (800x900 units)
         } catch (e) { console.error('PTG customise preview failed', e); }
         placeSel();
       });
     }
     function placeSel() {
+      const ar = $('[data-ff-area]');
+      if (ar && st.ar) { ar.hidden = false; Object.assign(ar.style, { left: (st.ar.x / R.BASE_W) * 100 + '%', top: (st.ar.y / R.BASE_H) * 100 + '%', width: (st.ar.w / R.BASE_W) * 100 + '%', height: (st.ar.h / R.BASE_H) * 100 + '%' }); }
       const l = cur();
-      if (!l || !cv.width || st.view !== 'edit') { selBox.hidden = true; return; }
+      if (!l || !st.ar) { selBox.hidden = true; return; }
       const b = R.freeBox(l, cv.width, cv.height);
       selBox.hidden = false;
-      Object.assign(selBox.style, { left: (b.cx / cv.width) * 100 + '%', top: (b.cy / cv.height) * 100 + '%', width: (b.w / cv.width) * 100 + '%', height: (b.h / cv.height) * 100 + '%', transform: 'translate(-50%,-50%) rotate(' + b.rot + 'deg)' });
+      const A = st.ar, BW = R.BASE_W, BH = R.BASE_H;
+      Object.assign(selBox.style, { left: ((A.x + (b.cx / cv.width) * A.w) / BW) * 100 + '%', top: ((A.y + (b.cy / cv.height) * A.h) / BH) * 100 + '%', width: ((b.w / cv.width) * A.w / BW) * 100 + '%', height: ((b.h / cv.height) * A.h / BH) * 100 + '%', transform: 'translate(-50%,-50%) rotate(' + b.rot + 'deg)' });
     }
     document.addEventListener('ptg:assets', redraw);
 
@@ -100,7 +101,7 @@
       h += '<button type="button" data-ff="up">Bring forward</button><button type="button" data-ff="down">Send back</button><button type="button" data-ff="dup">Duplicate</button><button type="button" class="ptg-ff__del" data-ff="del">Delete</button></div></div>';
       box.innerHTML = h;
     }
-    const refresh = () => { renderLayers(); renderCtl(); renderBgs(); redraw(); };
+    const refresh = () => { const sb = $('[data-ff="sample"]'); if (sb) sb.textContent = layers.some((x) => x.sample) ? 'Remove the sample' : 'Try a sample photo to see how it looks'; renderLayers(); renderCtl(); renderBgs(); redraw(); };
 
     /* ---------- adding things ---------- */
     const mk = (extra) => Object.assign({ id: ++st.uid, x: 0.5, y: 0.45, rot: 0 }, extra);
@@ -137,15 +138,22 @@
       const f = l.originalFile; if (!f) return;
       try { const dec = await PTG.uploader.decode(f); if (l.objectUrl) URL.revokeObjectURL(l.objectUrl); Object.assign(l, { img: dec.img, objectUrl: dec.objectUrl, file: f, remoteUrl: null, originalFile: null }); touch(); refresh(); } catch (e) { say(e.message); }
     }
-    function addSample() { // a ready-made look: heading on top, a cluster of photos filling the print area, a line of text below
+    function addSample() {
+      if (layers.some((x) => x.sample)) { // second click: take the whole sample away again
+        const gone = layers.filter((x) => x.sample); gone.forEach((x) => layers.splice(layers.indexOf(x), 1));
+        st.sel = layers.length - 1; say(''); touch(); refresh(); return;
+      }
+      addSampleNow();
+    }
+    function addSampleNow() { // a ready-made look: heading on top, a cluster of photos filling the print area, a line of text below
       if (layers.length + 7 > MAX_LAYERS || nImg() + 5 > MAX_IMAGES) return say('Remove a few items first — the sample needs room.');
       const faces = (R.momentFaces ? R.momentFaces(o.occasion) : []).filter(Boolean);
       if (faces.length < 5) return say('Samples are still loading — try again in a second.');
       const rects = R.slotRects('hero', aspect, null);
       [1, 2, 3, 4, 0].forEach((i) => { const r = rects[i]; if (!r) return;
         layers.push(mk({ k: 'img', img: faces[i], objectUrl: faces[i].src, name: 'Sample photo', sample: true, remoteUrl: null, originalFile: null, busy: false, flip: false, w: r.w, x: r.x + r.w / 2, y: r.y + r.h / 2 })); });
-      layers.push(mk({ k: 'text', text: 'CUSTOM', size: 0.17, color: '#f4c84a', font: 'display', outline: true, y: 0.1 }));
-      layers.push(mk({ k: 'text', text: 'YOUR TEXT HERE', size: 0.085, color: '#ffffff', font: 'classic', outline: true, y: 0.93 }));
+      layers.push(mk({ k: 'text', sample: true, text: 'CUSTOM', size: 0.17, color: '#f4c84a', font: 'display', outline: true, y: 0.1 }));
+      layers.push(mk({ k: 'text', sample: true, text: 'YOUR TEXT HERE', size: 0.085, color: '#ffffff', font: 'classic', outline: true, y: 0.93 }));
       st.sel = layers.length - 1; say('This is only a sample — replace the photos and text with your own.'); touch(); refresh();
     }
     function addText() {
@@ -157,7 +165,7 @@
 
     /* ---------- pointer: move / resize / rotate ---------- */
     let drag = null;
-    const toArt = (e) => { const r = stage.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * cv.width, y: ((e.clientY - r.top) / r.height) * cv.height }; };
+    const toArt = (e) => { const r = stage.getBoundingClientRect(), A = st.ar || { x: 0, y: 0, w: R.BASE_W, h: R.BASE_H }; return { x: ((((e.clientX - r.left) / r.width) * R.BASE_W - A.x) / A.w) * cv.width, y: ((((e.clientY - r.top) / r.height) * R.BASE_H - A.y) / A.h) * cv.height }; };
     function hit(pt) {
       for (let i = layers.length - 1; i >= 0; i--) {
         const b = R.freeBox(layers[i], cv.width, cv.height), a = (-b.rot * Math.PI) / 180, dx = pt.x - b.cx, dy = pt.y - b.cy;
@@ -196,14 +204,14 @@
       else if (t.dataset.color && l) { l.color = t.dataset.color; touch(); renderCtl(); }
       else if (t.dataset.view) {
         st.view = t.dataset.view; el.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('is-on', b === t));
-        stage.hidden = st.view !== 'edit'; pv.hidden = st.view === 'edit'; el.querySelector('.ptg-ff__hint').hidden = st.view !== 'edit'; redraw();
+        redraw();
       }
       else if (a === 'sample') addSample();
       else if (a === 'close') close(false);
       else if (a === 'done') close(true);
       else if (a === 'bag') {
         if (!layers.length) return say('Add a photo or some text first.');
-        if (layers.some((x) => x.sample)) return say('Please delete the sample photo and add your own before adding to the bag.');
+        if (layers.some((x) => x.sample && x.k === 'img')) return say('Please delete the sample photo and add your own before adding to the bag.');
         if (layers.some((x) => x.busy)) return say('Please wait for the background removal to finish.');
         close(true); if (o.onBag) o.onBag();
       }
@@ -220,7 +228,7 @@
     });
     el.addEventListener('input', (e) => {
       const l = cur(), f = e.target.dataset && e.target.dataset.f; if (!l || !f) return;
-      if (f === 'text') { l.text = e.target.value.toUpperCase(); e.target.value = l.text; renderLayers(); }
+      if (f === 'text') { l.sample = false; l.text = e.target.value.toUpperCase(); e.target.value = l.text; renderLayers(); }
       else if (f === 'size') { if (l.k === 'text') l.size = +e.target.value / 1000; else l.w = +e.target.value / 100; }
       else if (f === 'rot') l.rot = +e.target.value;
       else if (f === 'colorpick') { l.color = e.target.value; }
