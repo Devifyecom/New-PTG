@@ -490,12 +490,22 @@
     return fontsPromise;
   }
 
-  /** Sample faces per Life Moment: baby moments show only the baby cards, friend/couple moments only the young-adult cards, the rest the full mix. */
-  const FACE_GROUPS = { baby: [1, 2, 4], young: [6, 9, 7, 10, 8, 11] }; // young = girls and boys alternating (faces 7-12)
-  const MOMENT_GROUP = { newborn: 'baby', 'kids-birthday': 'baby', maternity: 'baby', 'best-friend': 'young', anniversary: 'young', wedding: 'young', partner: 'young' };
+  /** Sample faces per Life Moment (indexes into catalog assets.faces: 0-5 original cards, 1/2/4 = babies, 6-11 = young adults, 6-8 women, 9-11 men). Slot 0 is the big centre face.
+   *  Pets and anything unlisted use the original six until pet / elder cards exist. */
+  const MOMENT_FACES = {
+    newborn: [1, 2, 4, 1, 2, 4],
+    'kids-birthday': [2, 4, 1, 4, 1, 2],
+    maternity: [7, 10, 1, 8, 9, 2],
+    'best-friend': [6, 9, 7, 10, 8, 11],
+    anniversary: [8, 10, 6, 9, 7, 11],
+    wedding: [7, 9, 8, 11, 6, 10],
+    partner: [6, 10, 7, 9, 8, 11],
+    grandparents: [7, 1, 10, 2, 6, 4],
+    reunion: [10, 1, 7, 9, 4, 8]
+  };
   function momentFaces(occId) {
-    const g = FACE_GROUPS[MOMENT_GROUP[occId]];
-    return [0, 1, 2, 3, 4, 5].map((i) => assets.faces[g ? g[i % g.length] : i] || null);
+    const g = MOMENT_FACES[occId];
+    return [0, 1, 2, 3, 4, 5].map((i) => assets.faces[g ? g[i] : i] || null);
   }
   /** Small preview of one Life Moment (its real headline, glow and layout, with the sample faces on the chosen template) for the moment buttons. */
   function momentThumb(occId, bg, px) {
