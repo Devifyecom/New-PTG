@@ -137,16 +137,20 @@
       const f = l.originalFile; if (!f) return;
       try { const dec = await PTG.uploader.decode(f); if (l.objectUrl) URL.revokeObjectURL(l.objectUrl); Object.assign(l, { img: dec.img, objectUrl: dec.objectUrl, file: f, remoteUrl: null, originalFile: null }); touch(); refresh(); } catch (e) { say(e.message); }
     }
-    function addSample() {
-      if (nImg() >= MAX_IMAGES || layers.length >= MAX_LAYERS) return say('That’s the most we can fit — remove something to add more.');
-      const faces = (R.momentFaces ? R.momentFaces(o.occasion) : []).filter(Boolean), img = faces[0];
-      if (!img) return say('Samples are still loading — try again in a second.');
-      layers.push(mk({ k: 'img', img, objectUrl: img.src, name: 'Sample photo', sample: true, remoteUrl: null, originalFile: null, busy: false, flip: false, w: 0.6, x: 0.5, y: 0.5 }));
-      st.sel = layers.length - 1; say('This is only a sample — add your own photo to replace it.'); touch(); refresh();
+    function addSample() { // a ready-made look: heading on top, a cluster of photos filling the print area, a line of text below
+      if (layers.length + 7 > MAX_LAYERS || nImg() + 5 > MAX_IMAGES) return say('Remove a few items first — the sample needs room.');
+      const faces = (R.momentFaces ? R.momentFaces(o.occasion) : []).filter(Boolean);
+      if (faces.length < 5) return say('Samples are still loading — try again in a second.');
+      const rects = R.slotRects('hero', aspect, null);
+      [1, 2, 3, 4, 0].forEach((i) => { const r = rects[i]; if (!r) return;
+        layers.push(mk({ k: 'img', img: faces[i], objectUrl: faces[i].src, name: 'Sample photo', sample: true, remoteUrl: null, originalFile: null, busy: false, flip: false, w: r.w, x: r.x + r.w / 2, y: r.y + r.h / 2 })); });
+      layers.push(mk({ k: 'text', text: 'CUSTOM', size: 0.17, color: '#f4c84a', font: 'display', outline: true, y: 0.1 }));
+      layers.push(mk({ k: 'text', text: 'YOUR TEXT HERE', size: 0.085, color: '#ffffff', font: 'classic', outline: true, y: 0.93 }));
+      st.sel = layers.length - 1; say('This is only a sample — replace the photos and text with your own.'); touch(); refresh();
     }
     function addText() {
       if (layers.length >= MAX_LAYERS) return say('That’s the most we can fit — remove something to add more.');
-      layers.push(mk({ k: 'text', text: 'YOUR TEXT', size: 0.11, color: '#ffffff', font: 'display', outline: true, y: 0.14 + (layers.filter((x) => x.k === 'text').length % 4) * 0.2 }));
+      layers.push(mk({ k: 'text', text: 'YOUR TEXT HERE', size: 0.085, color: '#ffffff', font: 'display', outline: true, y: 0.14 + (layers.filter((x) => x.k === 'text').length % 4) * 0.2 }));
       st.sel = layers.length - 1; touch(); refresh();
       const ta = $('[data-f="text"]'); if (ta) { ta.focus(); ta.select(); }
     }
