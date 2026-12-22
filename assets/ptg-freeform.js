@@ -264,7 +264,8 @@
     say(''); refresh();
     Promise.all([R.fontsReady(), R.assetsReady(), R.bgReady({ bg: st.bg })]).then(redraw);
     $('[data-ff="photo"]').focus();
-    if (!layers.length) say('Start by adding a photo' + (o.auto && o.auto() ? ' — we’ll remove its background for you.' : '.'));
+    if (o.notice) say(o.notice);
+    else if (!layers.length) say('Start by adding a photo' + (o.auto && o.auto() ? ' — we’ll remove its background for you.' : '.'));
   }
 
   PTG.freeform = { open, MAX_IMAGES, MAX_LAYERS };

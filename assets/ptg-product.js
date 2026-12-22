@@ -318,13 +318,13 @@
     $('[data-pdp-customlabel]').textContent = 'Your design is ready (' + n + ' item' + (n === 1 ? '' : 's') + ').';
     const hint = $('[data-pdp-hint]'); if (hint) { if (hint.dataset.base == null) hint.dataset.base = hint.textContent; hint.textContent = S.freeOn ? 'Tap Edit my design to move, resize or add things.' : hint.dataset.base; }
   }
-  function openDesigner() {
+  function openDesigner(notice) {
     if (!PTG.freeform || !PTG.render) return err('The designer is still loading. Please try again in a moment.');
     const v = variant();
     PTG.freeform.open({
       layers: S.free.layers, bg: S.free.bg, kind: S.kind, sizeLabel: S.size || v.title, occasion: S.occasion, glow: PTG.glow(S.glow).hex, colorHex: PTG.colorHex(S.color),
       productName: ({ tee: 'T-shirt', hoodie: 'hoodie', blanket: 'blanket', frame: 'wall art', towel: 'towel' })[S.kind] || 'product', cut: cutBlob, auto: autoOn,
-      onBag() { startOrder(); },
+      notice, onBag() { startOrder(); },
       onDone(r) { S.free = { layers: r.layers, bg: r.bg }; S.freeOn = r.layers.length > 0; if (S.tab === 'photos') { S.tab = 'full'; renderTabs(); } renderCustom(); draw(); },
     });
   }
@@ -361,9 +361,9 @@
   function startOrder() {
     err('');
     if (!PTG.uploader.configured() && !PTG.catalog.storage.testMode) return err('Photo storage isn’t set up on this store yet, so we can’t save your photos for printing. Please contact us to order.');
-    if (!S.freeOn || !S.free.layers.length) return openDesigner();
+    if (!S.freeOn || !S.free.layers.length) return openDesigner('Add a photo or some text first, then tap Add to bag.');
     if (S.free.layers.some((l) => l.busy)) return err('Background removal is still running in the designer. Open it and wait a moment, then try again.');
-    if (S.free.layers.some((l) => l.sample && l.k === 'img')) return openDesigner();
+    if (S.free.layers.some((l) => l.sample && l.k === 'img')) return openDesigner('Your design still has the sample photos. Remove the sample (or replace the photos with your own), then tap Add to bag.');
     openConfirm();
   }
   function openConfirm() {
