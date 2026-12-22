@@ -85,7 +85,7 @@
             "badge": "Gallery Wall Favorite",
             "title": "Custom Framed Wall Art",
             "subtitle": "Gallery-Quality Print, Ready To Hang",
-            "occasion": "reunion",
+            "occasion": "family",
             "color": "black"
           }
         }
@@ -167,10 +167,10 @@
             "occasion": "partner"
           }
         },
-        "occ-reunion": {
+        "occ-family": {
           "type": "occasion_image",
           "settings": {
-            "occasion": "reunion"
+            "occasion": "family"
           }
         }
       },
@@ -184,7 +184,7 @@
         "occ-grandparents",
         "occ-pets",
         "occ-partner",
-        "occ-reunion"
+        "occ-family"
       ]
     },
     "bundles": {
