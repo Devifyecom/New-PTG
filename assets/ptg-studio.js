@@ -501,7 +501,8 @@
 
   /* ---------------- add to cart ---------------- */
   const cartErr = $('[data-ptg-cart-error]'), cartProg = $('[data-ptg-cart-progress]');
-  function cartError(msg) { cartErr.textContent = msg || ''; cartErr.hidden = !msg; }
+  function cartError(msg) { cartErr.textContent = msg || ''; cartErr.hidden = !msg; if (msg) cartErr.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   function validate() {
     const list = visible();
     if (!PTG.uploader.configured() && !CAT.storage.testMode) return { msg: 'Photo storage isn’t set up on this store yet, so we can’t save your photos for printing. Please contact us to order.' };
@@ -517,13 +518,18 @@
   async function addToCart() {
     if (S.busy) return;
     cartError('');
-    if (visible().some((g) => g.photos.some((p) => p.rbBusy))) return cartError('Background removal is still running. Please wait a moment, then add to bag.');
+    if (visible().some((g) => g.photos.some((p) => p.rbBusy))) { // wait for background removal to finish instead of refusing
+      S.busy = true; renderTotals(); cartProg.hidden = false; cartProg.textContent = 'Finishing background removal…'; cartProg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const t0 = Date.now(); while (visible().some((g) => g.photos.some((p) => p.rbBusy)) && Date.now() - t0 < 90000) await wait(400);
+      S.busy = false; cartProg.hidden = true; renderTotals();
+      if (visible().some((g) => g.photos.some((p) => p.rbBusy))) return cartError('Background removal is taking longer than usual. Please try again in a moment.');
+    }
     const bad = validate();
     if (bad) {
       if (bad.gi != null) { S.active = bad.gi; if (bad.slot != null) S.slot = bad.slot; renderAll(); }
       return cartError(bad.msg);
     }
-    S.busy = true; renderTotals(); cartProg.hidden = false;
+    S.busy = true; renderTotals(); cartProg.hidden = false; cartProg.textContent = 'Preparing your gift…'; cartProg.scrollIntoView({ behavior: 'smooth', block: 'center' });
     try {
       await PTG.cart.addGifts(visible(), (m) => (cartProg.textContent = m));
       cartProg.textContent = '';

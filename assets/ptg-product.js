@@ -305,19 +305,25 @@
   }
 
   /* ---------- add to cart ---------- */
-  const err = (m) => { const e = $('[data-pdp-error]'); e.textContent = m || ''; e.hidden = !m; };
+  const err = (m) => { const e = $('[data-pdp-error]'); e.textContent = m || ''; e.hidden = !m; if (m) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }; // the sticky bar can be used far from this message, so bring it into view
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   async function add() {
     if (S.busy) return;
     err('');
     const v = variant();
     if (!PTG.uploader.configured() && !PTG.catalog.storage.testMode) return err('Photo storage isn’t set up on this store yet, so we can’t save your photos for printing. Please contact us to order.');
     if (!v.available) return err('That colour/size is sold out. Please choose another.');
-    if (S.photos.some((p) => p.busy)) return err('Background removal is still running. Please wait a moment, then add to bag.');
+    if (S.photos.some((p) => p.busy)) { // wait for background removal to finish instead of refusing
+      const pg = $('[data-pdp-progress]'); S.busy = true; renderPrice(); pg.hidden = false; pg.textContent = 'Finishing background removal…'; pg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const t0 = Date.now(); while (S.photos.some((p) => p.busy) && Date.now() - t0 < 90000) await wait(400);
+      S.busy = false; pg.hidden = true; renderPrice();
+      if (S.photos.some((p) => p.busy)) return err('Background removal is taking longer than usual. Please try again in a moment.');
+    }
     const miss = S.photos.slice(0, 5).findIndex((p) => !p.img);
     if (miss >= 0) { S.slot = miss; renderSlots(); renderEditor(); $('[data-pdp-slots]').scrollIntoView({ behavior: 'smooth', block: 'center' }); return err('Please upload all 5 photos (photo #' + (miss + 1) + ' is missing).'); }
     if (!S.headline.trim()) return err('Please add your top headline.');
     S.busy = true; renderPrice();
-    const prog = $('[data-pdp-progress]'); prog.hidden = false;
+    const prog = $('[data-pdp-progress]'); prog.hidden = false; prog.textContent = 'Preparing your gift…'; prog.scrollIntoView({ behavior: 'smooth', block: 'center' });
     try { await PTG.cart.addPack(gift(), S.bundle, (m) => (prog.textContent = m)); prog.textContent = ''; }
     catch (e) { console.error('PTG add to cart failed', e); err(e.message || 'Something went wrong. Please try again.'); }
     finally { S.busy = false; prog.hidden = true; renderPrice(); }
