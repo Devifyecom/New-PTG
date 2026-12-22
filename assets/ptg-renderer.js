@@ -29,23 +29,31 @@
   /* ---------- collage layouts: [x,y,w,h] in collage-local units; heart = {cx,cy,s} ---------- */
   const LAYOUTS = {
     /* hero = the 5-face family pattern: two faces behind at the top (left / right), three in front along the bottom with the biggest in the middle. No heart. */
-    hero: { slots: [[0.27, 0.4, 0.46, 0.6], [0.03, 0, 0.4, 0.56], [0.57, 0, 0.4, 0.56], [0, 0.42, 0.36, 0.58], [0.64, 0.42, 0.36, 0.58]], order: [1, 2, 3, 4, 0], cluster: true },
+    hero: { cluster: true, order: [1, 2, 3, 4, 0] }, // slots come from CLUSTER_REF (5 body cards laid out like the family reference picture)
     split: { slots: [[0, 0, 0.58, 0.64], [0.58, 0.2, 0.42, 0.44], [0, 0.64, 0.5, 0.36], [0.5, 0.64, 0.5, 0.36]], heart: { cx: 0.83, cy: 0.09, s: 0.24 } },
     mosaic: { slots: [[0.2, 0.18, 0.6, 0.54], [0, 0, 0.5, 0.26], [0.5, 0, 0.5, 0.26], [0, 0.72, 1, 0.28]], heart: { cx: 0.82, cy: 0.44, s: 0.26 } },
   };
   const COLLAGE = { x: 0.04, y: 0.15, w: 0.92, h: 0.7 };
 
+  /* the 5-card family cluster: each card is a 3:4 head-and-body picture; boxes are in the reference picture's pixels (slot 0 = front-centre, 1 top-left, 2 top-right, 3 bottom-left, 4 bottom-right),
+     overlapping exactly like the family reference so bodies tuck behind each other. */
+  const CLUSTER_REF = [[330, 907, 520, 693], [40, 400, 600, 800], [520, 410, 630, 840], [0, 800, 600, 800], [640, 880, 540, 720]];
+  const CLUSTER_BOX = { x: 0, y: 400, w: 1180, h: 1200 };
+  function clusterRects(aspect) { // aspect = W/H; work in H = 1 units
+    const wide = aspect > 1.05;
+    const availW = wide ? aspect * 0.62 : COLLAGE.w * aspect, availH = wide ? 0.76 : COLLAGE.h;
+    const s = Math.min(availW / CLUSTER_BOX.w, availH / CLUSTER_BOX.h);
+    const ox = (aspect - CLUSTER_BOX.w * s) / 2, oy = (wide ? 0.15 : COLLAGE.y) + (availH - CLUSTER_BOX.h * s) / 2;
+    return CLUSTER_REF.map((b) => ({ x: (ox + (b[0] - CLUSTER_BOX.x) * s) / aspect, y: oy + (b[1] - CLUSTER_BOX.y) * s, w: b[2] * s / aspect, h: b[3] * s }));
+  }
+
   /** Slot rectangles in ART units (0..1 of artwork width/height). Index 4 is the heart bounding box. */
   function slotRects(layoutId, aspect) {
     const L = LAYOUTS[layoutId] || LAYOUTS.hero;
     const toArt = (r) => ({ x: COLLAGE.x + r[0] * COLLAGE.w, y: COLLAGE.y + r[1] * COLLAGE.h, w: r[2] * COLLAGE.w, h: r[3] * COLLAGE.h });
+    if (L.cluster) return clusterRects(aspect);
     const rects = L.slots.map(toArt);
-    // wide frames: a dedicated landscape arrangement. Every photo is portrait-shaped and sized from the frame HEIGHT,
-    // so the faces keep their proportions and nothing runs into the headline or subtitle (units: xl from centre, y/h of artwork height).
-    if (L.cluster && aspect > 1.05) {
-      const c = aspect / 2, R = (xl, y, wh, hh) => ({ x: (c + xl) / aspect, y, w: wh / aspect, h: hh });
-      return [R(-0.2, 0.38, 0.4, 0.54), R(-0.56, 0.13, 0.37, 0.47), R(0.19, 0.13, 0.37, 0.47), R(-0.62, 0.45, 0.34, 0.45), R(0.28, 0.45, 0.34, 0.45)];
-    }
+    if (L.cluster) return clusterRects(aspect);
     if (!L.heart) return rects;
     // heart is square in PIXELS: s is a fraction of collage width.
     const hw = L.heart.s * COLLAGE.w, hh = hw * aspect;
@@ -191,6 +199,11 @@
     if (!cluster) {
       lc.save(); lc.shadowColor = glow; lc.shadowBlur = W * 0.03; lc.strokeStyle = glow + '99'; lc.lineWidth = W * 0.004;
       rr(lc, pxRects[0].x, pxRects[0].y, pxRects[0].w, pxRects[0].h, W * 0.012); lc.stroke(); lc.restore();
+    }
+    if (cluster) { // bodies fade out softly at the bottom, like the reference picture
+      const bot = Math.max(...pxRects.map((r) => r.y + r.h)), top = bot - H * 0.09;
+      const fg = lc.createLinearGradient(0, top, 0, bot); fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(1, 'rgba(0,0,0,1)');
+      lc.save(); lc.globalCompositeOperation = 'destination-out'; lc.fillStyle = fg; lc.fillRect(0, top, W, bot - top + 2); lc.restore();
     }
     halftone(lc, W, H);
     if (cluster) { ctx.save(); ctx.shadowColor = glow; ctx.shadowBlur = W * 0.025; ctx.drawImage(layer, 0, 0); ctx.restore(); }
@@ -502,7 +515,7 @@
     partner: [6, 10, 7, 9, 8, 11],
     grandparents: [7, 1, 10, 2, 6, 4],
     reunion: [13, 14, 12, 16, 15, 9],
-    family: [15, 12, 13, 14, 16]
+    family: [15, 12, 13, 14, 16] // baby front-centre, dad / mum behind, boy / girl at the sides (cards 13-17 carry their bodies)
   };
   function momentFaces(occId) {
     const g = MOMENT_FACES[occId];
