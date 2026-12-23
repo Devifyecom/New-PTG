@@ -128,7 +128,7 @@
     "cart_color_scheme": "scheme-1",
     "ptg_product_tee": "custom-bootleg-t-shirt",
     "ptg_product_blanket": "photo-collage-blanket",
-    "ptg_product_hoodie": "custom-photo-collage-hoodie",
+    "ptg_product_hoodie": "custom-bootleg-hoodie",
     "ptg_upload_endpoint": "https://jdsqptpfimxuhqpxuzbp.supabase.co/functions/v1/ptg-upload",
     "customer_account_menu": "customer-account-main-menu",
     "sections": {
