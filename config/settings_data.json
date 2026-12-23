@@ -127,7 +127,7 @@
     "cart_drawer_collection": "",
     "cart_color_scheme": "scheme-1",
     "ptg_product_tee": "photo-collage-t-shirt",
-    "ptg_product_blanket": "custome-music-group-plush-fleece-blanket",
+    "ptg_product_blanket": "photo-collage-blanket",
     "ptg_product_hoodie": "custom-photo-collage-hoodie",
     "ptg_upload_endpoint": "https://jdsqptpfimxuhqpxuzbp.supabase.co/functions/v1/ptg-upload",
     "customer_account_menu": "customer-account-main-menu",
